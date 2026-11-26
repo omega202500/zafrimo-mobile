@@ -2,6 +2,7 @@ import Page from '../../core/Page.js';
 import ConversationService from '../../services/ConversationService.js';
 import Moderation from '../../services/ModerationService.js';
 import ChatView from '../../components/ChatView.js';
+import Toast from '../../components/Toast.js';
 import { escapeHtml } from '../../core/Html.js';
 
 export default class ChatPage extends Page {
@@ -18,7 +19,7 @@ export default class ChatPage extends Page {
   }
 
   async onEnter() {
-    this.conv = ConversationService.getById(this.params.id);
+    this.conv = await ConversationService.load(this.params.id); // historique des messages (null si introuvable)
     if (this.conv) ConversationService.markRead(this.conv.id);
   }
 
@@ -34,7 +35,11 @@ export default class ChatPage extends Page {
     this.view = new ChatView({ conv: this.conv, isExpired: false, isBlocked: blocked, t });
 
     // Envoi : le service prévient les écouteurs, l'affichage se fait dans onNewMessage
-    this.view.bindEvents(this.el, (text, audio) => ConversationService.send(this.conv.id, text, audio));
+    this.view.bindEvents(this.el, async (text, audio) => {
+      const ok = await ConversationService.send(this.conv.id, text, audio);
+      if (!ok) Toast.show(t('system.errorToast'), { type: 'error' });
+      return ok;
+    });
     this.view.scrollToBottom(this.el);
 
     // Menu "⋯" (profil, bloquer, signaler) et bouton "Débloquer"
