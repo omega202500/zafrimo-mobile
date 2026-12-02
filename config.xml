@@ -14,6 +14,7 @@
   </platform>
   <content src="index.html" />
   <allow-intent href="mailto:*" />
+  <allow-intent href="geo:*" />
   <!-- TODO : remplacer origin="*" par l'origine réelle de l'API avant la publication. -->
   <access origin="https://zafrimo-api.onrender.com" />
   <allow-navigation href="https://zafrimo-api.onrender.com/*" />

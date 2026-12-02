@@ -16,6 +16,7 @@ export default class ConsultationHistoryPage extends Page {
   }
 
   async onEnter() {
+    await ConversationService.refresh();
     this.consultations = ConversationService.consultations();
   }
 

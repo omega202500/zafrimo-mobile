@@ -217,9 +217,15 @@ export default class ChatView {
         const status = root.querySelector('#voiceStatus');
         if (!input || !sendBtn) return;
 
-        sendBtn.onclick = () => {
+        sendBtn.onclick = async () => {
             const text = input.value.trim();
-            if (text && onSend(text)) { input.value = ''; input.focus(); }
+            if (!text || sendBtn.disabled) return;
+            sendBtn.disabled = true; // évite un double envoi pendant l'attente du serveur
+            try {
+                if (await onSend(text)) { input.value = ''; input.focus(); }
+            } finally {
+                sendBtn.disabled = false;
+            }
         };
         input.onkeydown = event => {
             if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendBtn.click(); }
@@ -369,7 +375,7 @@ export default class ChatView {
             });
             const send = this.voiceSendCallback;
             this.voiceSendCallback = null;
-            if (!send || !send('', { src, durationMs })) throw new Error('send-failed');
+            if (!send || !(await send('', { src, durationMs }))) throw new Error('send-failed');
             this.clearVoicePreview(root);
             status.hidden = true;
             status.textContent = '';

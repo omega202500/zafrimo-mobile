@@ -8,6 +8,8 @@ import Notifications from './NotificationService.js';
 
 const PAYMENTS_KEY = 'payments';
 const PAYOUTS_KEY = 'payouts';
+const WITHDRAWALS_KEY = 'withdrawals';
+export const WITHDRAW_METHODS = ['bank', 'paypal'];
 const LOCALES = { it: 'it-IT', fr: 'fr-FR', en: 'en-GB' };
 
 // Tous les montants sont stockés en centimes (entiers) pour éviter les erreurs d'arrondi.
@@ -37,6 +39,18 @@ class ConsultingService {
 
     // ----- Consultants -----
     // Un consultant = un propriétaire autorisé par l'administrateur (isConsultant)
+    listConsultants(user) {
+        const seen = new Set();
+        const list = [];
+        ListingService.getAll(user).forEach(l => {
+            const o = l.owner;
+            if (!o || !o.isConsultant || seen.has(String(o.id))) return;
+            seen.add(String(o.id));
+            list.push(o);
+        });
+        return list;
+    }
+
     getConsultant(id) {
         if (!id) return null;
         const all = ListingService.getAll(Auth.user());
@@ -210,6 +224,89 @@ class ConsultingService {
             paidOutCents,
             toPayCents: Math.max(0, netCents - paidOutCents)
         };
+    }
+    
+    // ----- Portefeuille (solde disponible / en attente / retraits) -----
+    // Date à partir de laquelle l'argent d'une consultation payée peut être retiré :
+    // fin de la consultation + délai de sécurité.
+    releaseAt(payment) {
+        if (settings.mockReleaseImmediately) return payment.paidAt;
+        return payment.paidAt + ((payment.durationHours || 0) + (settings.withdrawalHoldHours || 0)) * 3600000;
+    }
+
+    // Demandes de retrait du consultant : { id, reference, consultantId, amountCents, method, destination, status, createdAt, processedAt }
+    // status : 'pending' (en cours de traitement) | 'paid' (versé) | 'rejected' (refusé)
+    withdrawals(user) {
+        if (!user) return [];
+        return (Storage.get(WITHDRAWALS_KEY) || [])
+            .filter(w => String(w.consultantId) === this.userId(user))
+            .sort((a, b) => b.createdAt - a.createdAt);
+    }
+
+    // Disponible = net déjà libéré − versements de l'administrateur − retraits demandés ou payés
+    // En attente = net des consultations pas encore libérées
+    wallet(user) {
+        const e = this.earnings(user);
+        const now = Date.now();
+        const sum = (items, key) => items.reduce((total, item) => total + (item[key] || 0), 0);
+
+        const released = e.payments.filter(p => this.releaseAt(p) <= now);
+        const held = e.payments.filter(p => this.releaseAt(p) > now);
+        const withdrawals = this.withdrawals(user);
+        const inProgress = withdrawals.filter(w => w.status === 'pending');
+        const done = withdrawals.filter(w => w.status === 'paid');
+
+        const availableCents = Math.max(0,
+            sum(released, 'netCents') - e.paidOutCents - sum(inProgress, 'amountCents') - sum(done, 'amountCents'));
+
+        return {
+            ...e,
+            availableCents,
+            pendingCents: sum(held, 'netCents'),
+            inProgressCents: sum(inProgress, 'amountCents'),
+            withdrawnCents: e.paidOutCents + sum(done, 'amountCents'),
+            withdrawals,
+            minWithdrawalCents: Math.round((settings.minWithdrawal || 0) * 100),
+            commissionRate: e.payments.length > 0 ? (e.payments[0].commissionRate || 0) : settings.commissionRate
+        };
+    }
+
+    // On ne garde jamais l'IBAN ou l'e-mail complet : seulement une version masquée pour l'affichage
+    maskDestination(method, value) {
+        const v = String(value || '').replace(/\s+/g, '');
+        if (method === 'paypal') {
+            const [name = '', domain = ''] = v.split('@');
+            return (name.slice(0, 1) + '•••@' + domain);
+        }
+        const iban = v.toUpperCase();
+        return iban.length > 8 ? iban.slice(0, 4) + ' •••• ' + iban.slice(-4) : '••••';
+    }
+
+    // Crée une demande de retrait. Le contrôle du solde est refait ici (le serveur le refera aussi).
+    // TODO API : POST /withdrawals { amount, method, destination } -> le serveur vérifie le solde et crée la demande
+    requestWithdrawal(user, { amountCents, method, destination }) {
+        if (!user || !user.isConsultant) throw new Error('not-allowed');
+        if (!WITHDRAW_METHODS.includes(method)) throw new Error('invalid-method');
+        if (!Number.isInteger(amountCents) || amountCents <= 0) throw new Error('invalid-amount');
+
+        const wallet = this.wallet(user);
+        if (amountCents < wallet.minWithdrawalCents) throw new Error('below-min');
+        if (amountCents > wallet.availableCents) throw new Error('insufficient');
+
+        const now = Date.now();
+        const withdrawal = {
+            id: 'w' + now,
+            reference: 'RET-' + String(now).slice(-6),
+            consultantId: this.userId(user),
+            amountCents,
+            method,
+            destination: this.maskDestination(method, destination),
+            status: 'pending',
+            createdAt: now,
+            processedAt: null
+        };
+        Storage.set(WITHDRAWALS_KEY, [withdrawal, ...(Storage.get(WITHDRAWALS_KEY) || [])]);
+        return withdrawal;
     }
 }
 
