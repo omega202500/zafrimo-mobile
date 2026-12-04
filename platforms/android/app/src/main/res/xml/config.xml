@@ -12,6 +12,7 @@
     <author>Joel Omega</author>
     <content src="index.html" />
     <allow-intent href="mailto:*" />
+    <allow-intent href="geo:*" />
     <access origin="https://zafrimo-api.onrender.com" />
     <allow-navigation href="https://zafrimo-api.onrender.com/*" />
     <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">

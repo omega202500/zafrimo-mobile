@@ -22,12 +22,15 @@ export default {
 
     // --- Consulting payant (cahier section 10) ---
     commissionRate: 0.15,         // taux de commission de la plateforme, provisoire (cahier 10.4)
+    minWithdrawal: 20,            // montant minimum d'un retrait, en euros (provisoire)
+    withdrawalHoldHours: 0,       // délai de sécurité après la fin de la consultation avant que l'argent soit retirable
     minConsultationPrice: 10,     // fourchette de tarifs en euros, provisoire (cahier section 20)
     maxConsultationPrice: 500,
     defaultConsultationPrice: 60, // tarif affiché si un consultant n'en a pas encore fixé
     mobileMoneyEnabled: false,    // Mobile Money (Fapshi) : option, selon l'origine des payeurs (cahier 10.2)
 
     // --- TEST uniquement (à supprimer au branchement de l'API) ---
+    mockReleaseImmediately: true, // l'argent d'une consultation payée est retirable tout de suite (sinon : après la fin de la consultation)
     mockPaymentOutcome: 'paid',   // résultat simulé du paiement : 'paid' | 'failed' | 'cancelled' | 'pending'
     mockWebhookDelayMs: 3000,     // délai simulé avant la confirmation du serveur
     devConsultantSeesAll: true,   // un consultant connecté voit tous les paiements (les données de test n'ont pas d'identifiants cohérents)
