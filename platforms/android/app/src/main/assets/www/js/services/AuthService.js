@@ -20,6 +20,10 @@ class AuthService {
     const isConsultant = !!p.is_consultant;
     const isOwner = u.role === 'owner' || isConsultant;
     const price = p.consultation_price_cents;
+    // Cloudinary renvoie une URL complète ; les anciennes photos étaient dans /storage
+    const photoUrl = p.photo_path
+      ? (/^https?:\/\//.test(p.photo_path) ? p.photo_path : `${ASSET_URL}/storage/${p.photo_path}`)
+      : undefined;
 
     const user = {
       id: u.id,
@@ -35,7 +39,12 @@ class AuthService {
       status: u.status === 'suspended' ? 'suspended' : 'active', // décidé par l'administrateur
       city: p.city && typeof p.city === 'object' ? p.city.name : p.city,
       bio: p.bio,
-      photoUrl: p.photo_path ? `${ASSET_URL}/storage/${p.photo_path}` : undefined,
+      photoUrl: photoUrl,
+      photo: photoUrl, // les pages affichent user.photo
+      specialty: p.specialty || undefined,
+      description: p.bio || undefined,
+      hoursFrom: p.hours_from || undefined,
+      hoursTo: p.hours_to || undefined,
       locale: u.locale,
       createdAt: u.created_at ? Date.parse(u.created_at) : undefined
     };

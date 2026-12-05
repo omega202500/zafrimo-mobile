@@ -1,10 +1,11 @@
 import Storage from './StorageService.js';
 import Auth from './AuthService.js';
+import Api from './ApiService.js';
 
 export const LIMITS = { usernameMin: 2, usernameMax: 30, specialtyMax: 60, descriptionMax: 500 };
 
 // Profil du membre (cahier 6.2, 6.3 et 8.2)
-// TODO API : PUT /me (profil) · PUT /me/availability
+// API : POST /profile (profil + photo) · POST /profile/status (disponibilité)
 class ProfileService {
     // Propriétaire / professionnel / consultant : profil public complet
     isOwnerProfile(user) {
@@ -16,10 +17,17 @@ class ProfileService {
         return !user || user.available !== false;
     }
 
+    // Mise à jour immédiate à l'écran, puis envoi au serveur (annulée si le serveur refuse)
     setAvailable(value) {
         const user = Auth.user();
         if (!user) return;
+        const previous = user.available !== false;
         Storage.set('user', { ...user, available: !!value });
+        Api.post('/profile/status', { availability_status: value ? 'available' : 'unavailable' })
+            .catch(() => {
+                const u = Auth.user();
+                if (u) Storage.set('user', { ...u, available: previous });
+            });
     }
 
     // Réduit une photo de profil (max 400 px) pour garder un stockage léger
@@ -63,25 +71,27 @@ class ProfileService {
 
     // Le numéro de téléphone n'est jamais modifié ni affiché ici (cahier 6.2)
     async update(data) {
-        await new Promise(resolve => setTimeout(resolve, 300)); // simulation de l'API
         const user = Auth.user();
         if (!user) throw new Error('not-logged');
 
-        const next = {
-            ...user,
-            username: data.username.trim(),
-            name: data.username.trim(),
-            city: data.city.trim(),
-            photo: data.photo || ''
+        const body = {
+            display_name: data.username.trim(),
+            city: data.city.trim()
         };
 
         if (this.isOwnerProfile(user)) {
-            next.specialty = (data.specialty || '').trim().slice(0, LIMITS.specialtyMax);
-            next.hoursFrom = data.hoursFrom || '';
-            next.hoursTo = data.hoursTo || '';
-            next.description = (data.description || '').trim().slice(0, LIMITS.descriptionMax);
+            body.specialty = (data.specialty || '').trim().slice(0, LIMITS.specialtyMax);
+            body.hours_from = data.hoursFrom || null;
+            body.hours_to = data.hoursTo || null;
+            body.description = (data.description || '').trim().slice(0, LIMITS.descriptionMax);
         }
 
+        // Nouvelle photo (data URL) → envoyée ; photo retirée → remove_photo ; sinon on ne touche à rien
+        if (data.photo && data.photo.startsWith('data:')) body.photo_data = data.photo;
+        else if (!data.photo && user.photo) body.remove_photo = true;
+
+        const res = await Api.post('/profile', body);
+        const next = Auth.mapUser(res.user);
         Storage.set('user', next);
         return next;
     }
