@@ -6,6 +6,7 @@ import PushService from '../services/PushService.js';
 import NotificationHub from '../services/NotificationHub.js';
 import SystemService from '../services/SystemService.js';
 import Auth from '../services/AuthService.js';
+import ConversationService from '../services/ConversationService.js';
 
 export default class App {
   async init() {
@@ -18,6 +19,7 @@ export default class App {
     if (Auth.isLogged()) Auth.refresh().catch(() => {}); // rôle, statut et étoiles à jour depuis le serveur
     this.router.start();
     new TabSwipe(this.router).start(); // balayage entre les rubriques
+    ConversationService.start();  // conversations et messages non lus (rafraîchissement régulier)
     NotificationHub.start(this);  // compteurs en direct et bannière
     PushService.init(this);       // notifications push Firebase
   }

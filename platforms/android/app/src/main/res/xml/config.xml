@@ -15,6 +15,7 @@
     <allow-intent href="geo:*" />
     <access origin="https://zafrimo-api.onrender.com" />
     <allow-navigation href="https://zafrimo-api.onrender.com/*" />
+    <icon src="res/icon/logo.jpeg" />
     <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
     </edit-config>
     <config-file parent="/manifest" target="AndroidManifest.xml">

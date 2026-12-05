@@ -1,4 +1,5 @@
 import Storage from './StorageService.js';
+import Api from './ApiService.js';
 
 class I18nService {
   constructor() {
@@ -31,6 +32,10 @@ class I18nService {
 
   async setLang(lang) {
     await this.load(lang);
+    // Connecté : on prévient le serveur (langue des e-mails et notifications)
+    if (Storage.get('token')) {
+      try { await Api.post('/profile', { locale: lang }); } catch (e) { /* non bloquant */ }
+    }
     // Recharger la page pour appliquer la nouvelle langue
     location.reload();
   }

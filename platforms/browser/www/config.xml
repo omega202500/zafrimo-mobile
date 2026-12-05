@@ -3,8 +3,10 @@
     <name>ZAFrimo</name>
     <description>Immobiliare e consulenza in Italia</description>
     <author>Joel Omega</author>
+    <icon src="res/icon/logo.jpeg" />
     <content src="index.html" />
     <allow-intent href="mailto:*" />
+    <allow-intent href="geo:*" />
     <access origin="https://zafrimo-api.onrender.com" />
     <allow-navigation href="https://zafrimo-api.onrender.com/*" />
     <preference name="Orientation" value="portrait" />

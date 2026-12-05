@@ -6,7 +6,13 @@
   "version": "it.zafrimo.app",
   "description": "Immobiliare e consulenza in Italia",
   "author": "Joel Omega",
-  "icons": [],
+  "icons": [
+    {
+      "src": "res/icon/logo.jpeg",
+      "type": "image/png",
+      "sizes": "undefinedxundefined"
+    }
+  ],
   "orientation": "portrait",
   "start_url": "index.html",
   "theme_color": "#141c0b"

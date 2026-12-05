@@ -2,7 +2,12 @@
 <widget id="it.zafrimo.app" version="0.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0" xmlns:android="http://schemas.android.com/apk/res/android">
   <name>ZAFrimo</name><description>Immobiliare e consulenza in Italia</description>
   <author>Joel Omega</author>
+
+  <!-- Icône pour toutes les plateformes -->
+  <icon src="res/icon/logo.jpeg" />
+
   <platform name="android">
+    <icon src="res/icon/logo.jpeg" />
     <!-- DÉVELOPPEMENT : autorise http:// (backend local 10.0.2.2). À RETIRER pour la production (Render est en https). -->
     <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
     
@@ -12,6 +17,11 @@
       <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     </config-file>
   </platform>
+
+  <platform name="ios">
+    <icon src="res/icon/logo.jpeg" />
+  </platform>
+
   <content src="index.html" />
   <allow-intent href="mailto:*" />
   <allow-intent href="geo:*" />

@@ -64,7 +64,7 @@ export default class ListingDetailPage extends Page {
 
         <div class="glass card">
           <p class="muted">${escapeHtml(l.address)}${l.address && l.city ? ', ' : ''}${escapeHtml(l.city)}</p>
-          <div class="price" style="font-size: 24px;">€${l.price.toLocaleString('it-IT')}</div>
+          <div class="price" style="font-size: 24px;">${l.price.toLocaleString('fr-FR')} FCFA</div>
           <div class="tags" style="margin-top: 12px;">
             <span>${escapeHtml(kindLabel)}</span>
             <span>${escapeHtml(propertyTypeLabel)}</span>
