@@ -15,7 +15,8 @@
     <allow-intent href="geo:*" />
     <access origin="https://zafrimo-api.onrender.com" />
     <allow-navigation href="https://zafrimo-api.onrender.com/*" />
-    <icon src="res/icon/logo.jpeg" />
+    <icon src="res/icon/logo.png" />
+    <resource-file src="res/icon/logo.png" target="app/src/main/res/drawable/splash_logo.png" />
     <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
     </edit-config>
     <config-file parent="/manifest" target="AndroidManifest.xml">
@@ -24,6 +25,12 @@
     </config-file>
     <preference name="loglevel" value="DEBUG" />
     <preference name="StatusBarOverlaysWebView" value="false" />
+    <preference name="SplashScreen" value="screen" />
+    <preference name="SplashScreenDelay" value="1500" />
+    <preference name="AutoHideSplashScreen" value="true" />
+    <preference name="SplashShowOnlyFirstTime" value="false" />
+    <preference name="AndroidWindowSplashScreenBackground" value="#141c0b" />
+    <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/icon/logo.png" />
     <preference name="Orientation" value="portrait" />
     <preference name="StatusBarBackgroundColor" value="#141c0b" />
     <preference name="StatusBarStyle" value="lightcontent" />
