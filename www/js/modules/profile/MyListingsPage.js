@@ -89,7 +89,7 @@ export default class MyListingsPage extends Page {
                   <div style="font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                     ${escapeHtml(l.title)}
                   </div>
-                  <div class="price" style="font-size: 16px;">€${l.price.toLocaleString('it-IT')}</div>
+                  <div class="price" style="font-size: 16px;">${l.price.toLocaleString('fr-FR')} FCFA</div>
                 </div>
                 <div style="text-align: right;">
                   <span class="status-pill ${Moderation.listingStatus(l)}">${this.statusLabel(l)}</span>
