@@ -20,7 +20,7 @@ export default class ListingCard extends Component {
       <div style="padding: 16px;">
         <div class="row" style="margin-bottom: 8px;">
           <span class="muted">${escapeHtml(l.city)}</span>
-          <span class="price">€${l.price.toLocaleString('it-IT')}</span>
+          <span class="price">${l.price.toLocaleString('fr-FR')} FCFA</span>
         </div>
         <h3 style="font-size: 16px; line-height: 1.4; margin-bottom: 8px;">${escapeHtml(l.title)}</h3>
         <div class="tags" style="margin-bottom: 12px;">

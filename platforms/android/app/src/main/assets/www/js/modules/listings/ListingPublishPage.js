@@ -120,7 +120,7 @@ export default class ListingPublishPage extends Page {
               </div>
             </div>
 
-            <label class="field-label">${this.t('listings.price')} (€) *</label>
+            <label class="field-label">${this.t('listings.price')} (FCFA) *</label>
             <input id="price" class="field" type="number" placeholder="0" value="${l.price || ''}">
 
             <label class="field-label">${this.t('listings.city')} *</label>

@@ -233,6 +233,7 @@ class AuthService {
       throw this.toAuthError(err, { forbiddenCode: 'generic' });
     }
     ACCOUNT_KEYS.forEach(key => Storage.remove(key));
+    window.dispatchEvent(new CustomEvent('zafrimo:logout')); // vide les conversations en mémoire
   }
 
   logout() {
