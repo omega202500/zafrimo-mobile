@@ -157,10 +157,12 @@ export default class ListingDetailPage extends Page {
     // Toggle hidden for author
     const toggleHiddenBtn = this.el.querySelector('#toggleHiddenBtn');
     if (toggleHiddenBtn) {
-      toggleHiddenBtn.onclick = () => {
+      toggleHiddenBtn.onclick = async () => {
         const newHidden = !this.listing.hidden;
-        ListingService.setHidden(this.listing.id, newHidden);
-        this.listing.hidden = newHidden;
+        try {
+          await ListingService.setHidden(this.listing.id, newHidden); // on attend la réponse du serveur
+          this.listing.hidden = newHidden;
+        } catch (e) { /* refus du serveur : l'état affiché reste inchangé */ }
         this.reRender();
       };
     }
@@ -186,9 +188,13 @@ export default class ListingDetailPage extends Page {
           <button class="btn btn-lime" id="confirmYes">${this.t('listings.confirmYes')}</button>
           <button class="btn btn-glass" id="confirmNo" style="margin-bottom: 0;">${this.t('listings.cancel')}</button>`;
 
-        deleteZone.querySelector('#confirmYes').onclick = () => {
-          ListingService.remove(this.listing.id);
-          this.app.router.go('/listings');
+        deleteZone.querySelector('#confirmYes').onclick = async () => {
+          try {
+            await ListingService.remove(this.listing.id); // on attend la réponse du serveur
+            this.app.router.go('/listings');
+          } catch (e) {
+            this.reRender(); // suppression refusée : on reste sur l'annonce
+          }
         };
         deleteZone.querySelector('#confirmNo').onclick = () => {
           deleteZone.innerHTML = `<button class="btn btn-glass" id="deleteBtn" style="margin-bottom: 0;">🗑 ${this.t('listings.delete')}</button>`;
