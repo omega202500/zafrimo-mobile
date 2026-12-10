@@ -7,6 +7,7 @@ import { escapeHtml, textToHtml } from '../../core/Html.js';
 import Moderation from '../../services/ModerationService.js';
 import ReportModal from '../../components/ReportModal.js';
 import PhotoViewer from '../../components/PhotoViewer.js';
+import LocationService from '../../services/LocationService.js';
 
 export default class ListingDetailPage extends Page {
   static route = '/listings/:id';
@@ -24,7 +25,19 @@ export default class ListingDetailPage extends Page {
     this.listing = ListingService.getById(this.params.id);
     this.isMine = ListingService.isAuthor(this.listing, user);
   }
-
+    // Carte de localisation : mini-carte si l'annonceur a donné une position, sinon lien vers l'adresse
+  locationBlock(l) {
+    const hasCoords = LocationService.hasCoords(l);
+    if (!hasCoords && !l.address && !l.city) return '';
+    const text = [l.address, l.city].filter(Boolean).join(', ');
+    return `
+        <div class="glass card">
+          <h3 style="margin-bottom: 12px;">📍 ${this.t('listings.location')}</h3>
+          ${hasCoords ? `<iframe class="map-frame" src="${LocationService.embedUrl(l.lat, l.lng)}" loading="lazy" referrerpolicy="no-referrer" title="${this.t('listings.location')}"></iframe>` : ''}
+          ${text ? `<p class="muted" style="margin: 10px 0;">${escapeHtml(text)}</p>` : ''}
+          <button type="button" class="btn btn-glass" id="openMapBtn" style="margin-bottom: 0;">🗺 ${this.t('listings.openMaps')}</button>
+        </div>`;
+  }
   render() {
     // Annonce introuvable ou masquée (hors auteur) : message clair
       if (!this.listing || (!this.isMine && (!Moderation.isListingPublic(this.listing) || Moderation.isBlocked(this.listing.owner?.id)))) {
@@ -84,7 +97,7 @@ export default class ListingDetailPage extends Page {
           <div style="line-height: 1.7; font-size: 15px;">${textToHtml(l.description)}</div>
         </div>
         ` : ''}
-
+        ${this.locationBlock(l)}
         <div class="glass card owner-card" data-go="/owner/${l.owner?.id || ''}">
           <div class="row" style="align-items: center; gap: 12px;">
             <div style="width: 48px; height: 48px; border-radius: 50%; background: url('${l.owner?.photo || 'assets/img/owner-avatar.webp'}') center/cover; border: 2px solid var(--lime);"></div>
@@ -136,7 +149,11 @@ export default class ListingDetailPage extends Page {
         item.onclick = () => PhotoViewer.open(photos, Number(item.dataset.photoIndex));
       });
     }
-
+    // Ouvrir la position dans l'application de cartes
+    const mapBtn = this.el.querySelector('#openMapBtn');
+    if (mapBtn) {
+      mapBtn.onclick = () => LocationService.openExternal(LocationService.mapsUrl(this.listing));
+    }
     // Contact button for visitors
     const contactBtn = this.el.querySelector('[data-contact]');
     if (contactBtn) {

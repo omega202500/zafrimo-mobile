@@ -23,21 +23,23 @@ const MESSAGES_ICON = `<svg ${ICON_ATTRS}>
   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
 </svg>`;
 
-const PROFILE_ICON = `<svg ${ICON_ATTRS}>
-  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-  <circle cx="12" cy="7" r="4"></circle>
+const CONSULT_ICON = `<svg ${ICON_ATTRS}>
+  <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path>
+  <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"></path>
+  <circle cx="20" cy="10" r="2"></circle>
 </svg>`;
 
-// Rubriques principales, dans l'ordre du cahier (section 7.1) : Actualités, Annonces, Messages, Profil.
+// Rubriques principales, dans l'ordre du cahier (section 7.1) : Actualités, Annonces, Messages, Consultations.
 // matches = débuts d'adresse qui gardent l'onglet allumé (ex. /chat/12 allume Messages).
+// Le profil est accessible via le bouton en haut à droite, à côté de la cloche de notification.
 export const TABS = [
   { id: 'listings', path: '/listings', labelKey: 'nav.listings', icon: HOME_ICON, matches: ['/listings'] },
   { id: 'news', path: '/news', labelKey: 'nav.news', icon: NEWS_ICON, matches: ['/news'] },
   // Emplacement réservé pour la future rubrique Live (cahier 7.1 et 21).
   // Invisible tant que liveEnabled est faux. Il faudra créer la page /live avant de l'activer.
   { id: 'live', path: '/live', labelKey: 'nav.live', icon: LIVE_ICON, matches: ['/live'], enabled: () => !!settings.liveEnabled },
-  { id: 'messages', path: '/messages', labelKey: 'nav.messages', icon: MESSAGES_ICON, matches: ['/messages', '/chat', '/consultation'], hasBadge: true },
-  { id: 'profile', path: '/profile', labelKey: 'nav.profile', icon: PROFILE_ICON, matches: ['/profile', '/settings', '/my-'] }
+  { id: 'messages', path: '/messages', labelKey: 'nav.messages', icon: MESSAGES_ICON, matches: ['/messages', '/chat', '/consultation/'], hasBadge: true },
+  { id: 'consultations', path: '/consultations', labelKey: 'nav.consultations', icon: CONSULT_ICON, matches: ['/consultations', '/consultant'] }
 ];
 
 // Onglets affichés (sans l'emplacement Live tant qu'il n'est pas activé)

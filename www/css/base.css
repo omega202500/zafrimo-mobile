@@ -25,6 +25,8 @@ body {
 #view {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;           /* la page ne glisse jamais de gauche à droite */
+    overscroll-behavior-x: none;
     padding: calc(var(--safe-top) + 16px) 16px 110px
 }
 

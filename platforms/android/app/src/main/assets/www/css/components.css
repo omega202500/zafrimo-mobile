@@ -84,6 +84,12 @@
     margin-bottom: 14px
 }
 
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
 .round {
     width: 44px;
     height: 44px;

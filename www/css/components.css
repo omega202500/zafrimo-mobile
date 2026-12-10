@@ -173,6 +173,18 @@
     color: var(--text-2)
 }
 
+/* Ligne d'information (ex. e-mail) : la valeur reste dans la carte et passe à la ligne si elle est longue */
+.menu-item.menu-item-info { cursor: default }
+.menu-item.menu-item-info:hover { background: none }
+.menu-item.menu-item-info span:nth-child(2) { flex: none }
+.menu-item.menu-item-info .menu-item-value {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    font-size: 13px;
+    overflow-wrap: anywhere
+}
+
 .toggle {
     position: relative;
     width: 48px;
