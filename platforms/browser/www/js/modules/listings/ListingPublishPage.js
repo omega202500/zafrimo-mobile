@@ -3,6 +3,7 @@ import Auth from '../../services/AuthService.js';
 import Permission from '../../services/PermissionService.js';
 import ListingService, { KINDS, PROPERTY_TYPES, PERIODS, CITIES, MAX_PHOTOS } from '../../services/ListingService.js';
 import CameraService from '../../services/CameraService.js';
+import LocationService from '../../services/LocationService.js';
 import Validator from '../../core/Validator.js';
 import LockedState from '../../components/LockedState.js';
 import { escapeHtml } from '../../core/Html.js';
@@ -20,6 +21,8 @@ export default class ListingPublishPage extends Page {
     this.listing = null;
     this.photos = [];
     this.kind = '';
+    this.lat = null;
+    this.lng = null;
     this.locked = false;
     this.redirected = false;
   }
@@ -40,6 +43,8 @@ export default class ListingPublishPage extends Page {
       }
       this.photos = this.listing.photos || [];
       this.kind = this.listing.kind || '';
+      this.lat = this.listing.lat ?? null;
+      this.lng = this.listing.lng ?? null;
     }
 
     this.locked = !this.isEdit && !Permission.check(user, 'publish').allowed;
@@ -73,7 +78,7 @@ export default class ListingPublishPage extends Page {
         ${this.header(title, { back: true })}
 
         <form id="publishForm">
-          <div class="glass card">
+          <div class="glass card card-white">
             <h3 style="margin-bottom: 14px;">${this.t('listings.photos')}</h3>
             <div class="photo-preview" id="photoPreview" style="height: 160px; border-radius: 16px; background: var(--glass); display: grid; place-items: center; margin-bottom: 12px; border: 2px dashed var(--text-2);">
               <span style="font-size: 32px;">📷</span>
@@ -87,7 +92,7 @@ export default class ListingPublishPage extends Page {
             <p class="muted" style="font-size: 12px; margin-top: 8px;">${this.photos.length} / ${MAX_PHOTOS}</p>
           </div>
 
-          <div class="glass card">
+          <div class="glass card card-white">
             <h3 style="margin-bottom: 14px;">${this.t('listings.details')}</h3>
 
             <label class="field-label">${this.t('listings.kind')}</label>
@@ -151,6 +156,18 @@ export default class ListingPublishPage extends Page {
             <input id="area" class="field" type="number" placeholder="0" value="${l.area || ''}">
           </div>
 
+          <div class="glass card card-white">
+            <h3 style="margin-bottom: 6px;">📍 ${this.t('listings.location')}</h3>
+            <p class="muted" style="margin-bottom: 12px;">${this.t('listings.locationHint')}</p>
+            <div class="row loc-actions">
+              <button type="button" class="chip" id="locGps">📍 ${this.t('listings.useMyLocation')}</button>
+              <button type="button" class="chip" id="locAddress">🔎 ${this.t('listings.locateAddress')}</button>
+            </div>
+            <p class="loc-status" id="locStatus" hidden></p>
+            <div id="locPreview"></div>
+            <button type="button" class="chip" id="locClear" hidden>✕ ${this.t('listings.locationRemove')}</button>
+          </div>
+
           <button type="submit" class="btn btn-lime" id="submitBtn">
             ${this.t(this.isEdit ? 'listings.saveBtn' : 'listings.publishBtn')}
           </button>
@@ -164,6 +181,16 @@ export default class ListingPublishPage extends Page {
 
     this.updatePhotoPreview();
     this.updateThumbnails();
+    this.updateLocationUI();
+
+    // Localisation
+    this.el.querySelector('#locGps').onclick = () => this.locateWithGps();
+    this.el.querySelector('#locAddress').onclick = () => this.locateFromAddress();
+    this.el.querySelector('#locClear').onclick = () => {
+      this.lat = null;
+      this.lng = null;
+      this.updateLocationUI();
+    };
 
     // Kind chips
     this.el.querySelectorAll('.chip[data-kind]').forEach(btn => {
@@ -198,6 +225,60 @@ export default class ListingPublishPage extends Page {
       e.preventDefault();
       await this.handleSubmit();
     };
+  }
+
+  // Message sous les boutons de localisation (erreur = rouge)
+  setLocStatus(text = '', isError = false) {
+    const el = this.el.querySelector('#locStatus');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = !text;
+    el.classList.toggle('is-error', isError);
+  }
+
+  // Affiche l'état de la position : message, mini-carte et bouton "retirer"
+  updateLocationUI() {
+    const has = LocationService.hasCoords({ lat: this.lat, lng: this.lng });
+    const preview = this.el.querySelector('#locPreview');
+    preview.innerHTML = has
+      ? `<iframe class="map-frame" src="${LocationService.embedUrl(this.lat, this.lng)}" loading="lazy" referrerpolicy="no-referrer" title="${this.t('listings.location')}"></iframe>`
+      : '';
+    this.el.querySelector('#locClear').hidden = !has;
+    this.setLocStatus(has ? `✓ ${this.t('listings.locationSet')}` : '');
+  }
+
+  async locateWithGps() {
+    this.setLocStatus(this.t('listings.locating'));
+    try {
+      const pos = await LocationService.getCurrentPosition();
+      this.lat = pos.lat;
+      this.lng = pos.lng;
+      this.updateLocationUI();
+    } catch (err) {
+      this.setLocStatus(this.t(err.code === 'denied' ? 'listings.locationDenied' : 'listings.locationError'), true);
+    }
+  }
+
+  async locateFromAddress() {
+    const address = this.el.querySelector('#address').value.trim();
+    const city = this.el.querySelector('#city').value.trim();
+    if (!city) {
+      this.setLocStatus(this.t('listings.locationAddrNeeded'), true);
+      return;
+    }
+    this.setLocStatus(this.t('listings.locating'));
+    try {
+      const pos = await LocationService.geocode([address, city].filter(Boolean).join(', '));
+      if (!pos) {
+        this.setLocStatus(this.t('listings.locationNotFound'), true);
+        return;
+      }
+      this.lat = pos.lat;
+      this.lng = pos.lng;
+      this.updateLocationUI();
+    } catch {
+      this.setLocStatus(this.t('listings.locationError'), true);
+    }
   }
 
   async addPhoto(source) {
@@ -358,6 +439,8 @@ export default class ListingPublishPage extends Page {
       price,
       city,
       address,
+      lat: this.lat,
+      lng: this.lng,
       beds,
       baths,
       parking,

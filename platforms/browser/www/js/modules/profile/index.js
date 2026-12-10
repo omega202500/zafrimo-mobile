@@ -10,3 +10,4 @@ export { default as NotificationSettingsPage } from './NotificationSettingsPage.
 export { default as OwnerProfilePage } from './OwnerProfilePage.js';
 export { default as ProfilePage } from './ProfilePage.js';
 export { default as SettingsPage } from './SettingsPage.js';
+export { default as WithdrawPage } from './WithdrawPage.js';
