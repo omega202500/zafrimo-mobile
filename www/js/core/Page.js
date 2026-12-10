@@ -29,7 +29,12 @@ export default class Page {
     return `<div class="topbar">
       ${back ? `<button class="round" data-back aria-label="${this.t('common.back')}">&#8249;</button>` : '<span></span>'}
       <strong>${escapeHtml(title)}</strong>
-      ${showNotifications ? `<button class="round bell" data-go="/notifications" aria-label="${this.t('notif.title')}">🔔<span class="bell-badge" data-bell-badge ${unread ? '' : 'hidden'}>${unread > 9 ? '9+' : unread}</span></button>` : '<span></span>'}
+      ${showNotifications ? `<div class="topbar-actions">
+        <button class="round bell" data-go="/notifications" aria-label="${this.t('notif.title')}">🔔<span class="bell-badge" data-bell-badge ${unread ? '' : 'hidden'}>${unread > 9 ? '9+' : unread}</span></button>
+        <button class="round profile-btn" data-go="/profile" aria-label="${this.t('nav.profile')}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </button>
+      </div>` : '<span></span>'}
     </div>`;
   }
 

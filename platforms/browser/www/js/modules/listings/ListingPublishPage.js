@@ -365,13 +365,17 @@ export default class ListingPublishPage extends Page {
       photos: this.photos
     };
 
+    // Envoi en cours (photos comprises) : on bloque le bouton pour éviter une double publication
+    const btn = this.el.querySelector('#submitBtn');
+    if (btn) btn.disabled = true;
+
     try {
       const user = Auth.user();
       let listing;
       if (this.isEdit) {
-        listing = ListingService.update(this.listing.id, data);
+        listing = await ListingService.update(this.listing.id, data);
       } else {
-        listing = ListingService.create(user, data);
+        listing = await ListingService.create(user, data);
       }
       this.app.router.go('/listings/' + listing.id);
     } catch (err) {

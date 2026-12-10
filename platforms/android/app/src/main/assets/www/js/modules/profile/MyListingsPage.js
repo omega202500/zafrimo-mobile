@@ -117,13 +117,15 @@ export default class MyListingsPage extends Page {
 
     // Toggle hidden button
     this.el.querySelectorAll('[data-toggle]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const id = btn.dataset.toggle;
         const listing = this.listings.find(l => String(l.id) === String(id));
         if (listing) {
           const newHidden = !listing.hidden;
-          ListingService.setHidden(id, newHidden);
-          listing.hidden = newHidden;
+          try {
+            await ListingService.setHidden(id, newHidden); // on attend la réponse du serveur
+            listing.hidden = newHidden;
+          } catch (e) { /* le serveur a refusé : l'état affiché reste inchangé */ }
           this.reRender();
         }
       };
@@ -142,9 +144,11 @@ export default class MyListingsPage extends Page {
           <button class="btn btn-glass" data-cancel-delete="${id}" style="flex: 1; margin-bottom: 0;">${this.t('listings.cancel')}</button>
         `;
 
-        actionsRow.querySelector('[data-confirm-delete]').onclick = () => {
-          ListingService.remove(id);
-          this.listings = this.listings.filter(l => String(l.id) !== String(id));
+        actionsRow.querySelector('[data-confirm-delete]').onclick = async () => {
+          try {
+            await ListingService.remove(id); // on attend la réponse du serveur
+            this.listings = this.listings.filter(l => String(l.id) !== String(id));
+          } catch (e) { /* suppression refusée : l'annonce reste affichée */ }
           this.reRender();
         };
 

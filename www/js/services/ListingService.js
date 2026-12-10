@@ -55,6 +55,8 @@ class ListingService {
             price: Number(a.price_cents || 0) / 100,
             city: a.city ? a.city.name : '',
             address: a.address_label || '',
+            lat: a.lat != null ? Number(a.lat) : undefined,
+            lng: a.lng != null ? Number(a.lng) : undefined,
             kind: a.listing_type,
             propertyType: a.property_type ? (a.property_type.code || a.property_type.slug) : '',
             period: a.season_period || '',
@@ -254,6 +256,9 @@ class ListingService {
         fd.append('price_cents', String(Math.round(data.price * 100)));
         fd.append('city', data.city);
         fd.append('address_label', data.address || '');
+        // Position GPS facultative (vide = pas de position / position retirée)
+        fd.append('lat', data.lat != null ? String(data.lat) : '');
+        fd.append('lng', data.lng != null ? String(data.lng) : '');
         fd.append('surface_m2', String(data.area));
         fd.append('bedrooms', String(data.beds || 0));
         fd.append('bathrooms', String(data.baths || 0));

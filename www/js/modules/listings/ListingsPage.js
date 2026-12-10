@@ -61,7 +61,12 @@ export default class ListingsPage extends Page {
           <span class="muted">${this.t('listings.location')}</span><br>
           <strong>${escapeHtml(currentCity)} ⌄</strong>
         </div>
-        ${Auth.isLogged() ? '<button class="round" data-go="/notifications">🔔</button>' : '<span></span>'}
+        ${Auth.isLogged() ? `<div class="topbar-actions">
+          <button class="round" data-go="/notifications" aria-label="${this.t('notif.title')}">🔔</button>
+          <button class="round profile-btn" data-go="/profile" aria-label="${this.t('nav.profile')}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </button>
+        </div>` : '<span></span>'}
       </div>
 
       <div class="row">
@@ -241,6 +246,7 @@ export default class ListingsPage extends Page {
     });
 
     const overlay = document.createElement('div');
+    overlay.className = 'filter-panel-overlay';
     overlay.innerHTML = panel.render();
     document.body.appendChild(overlay);
     panel.bindEvents(overlay);
