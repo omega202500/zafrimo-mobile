@@ -28,10 +28,10 @@ export default class SettingsPage extends Page {
 
         <div class="glass card">
           <h3 style="margin-bottom: 16px;">${this.t('settings.account')}</h3>
-          <div class="menu-item">
+          <div class="menu-item menu-item-info">
             <span>📧</span>
             <span>${this.t('settings.email')}</span>
-            <span class="muted">${escapeHtml(this.user.email)}</span>
+            <span class="muted menu-item-value">${escapeHtml(this.user.email)}</span>
           </div>
           <div class="menu-item" data-go="/change-password">
             <span>🔑</span>
