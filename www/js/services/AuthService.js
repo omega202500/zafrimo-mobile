@@ -100,6 +100,7 @@ class AuthService {
 
     Storage.set('token', data.token);
     Storage.set('user', this.mapUser(data.user));
+    window.dispatchEvent(new CustomEvent('zafrimo:login')); // charge la liste des bloqués, etc.
   }
 
   async register(data) {
@@ -141,6 +142,7 @@ class AuthService {
 
     // Le serveur renvoie directement un jeton : pas d'étape de vérification par code
     Storage.set('token', res.token);
+    window.dispatchEvent(new CustomEvent('zafrimo:login'));
     const mapped = this.mapUser(res.user);
     Storage.set('user', {
       ...mapped,

@@ -23,6 +23,7 @@ export default class OwnerProfilePage extends Page {
 
   async onEnter() {
     const ownerId = this.params.id;
+    await ListingService.load(); // les annonces viennent du serveur
     const allListings = ListingService.getAll();
     const match = allListings.find(l => String(l.owner?.id) === String(ownerId));
     // TODO API : GET /users/:id (le repli sur la 1re annonce n'existe que pour les données de test)

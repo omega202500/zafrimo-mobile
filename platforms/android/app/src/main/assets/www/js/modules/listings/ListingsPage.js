@@ -20,6 +20,7 @@ export default class ListingsPage extends Page {
   }
 
   async onEnter() {
+    await ListingService.load(); // GET /listings : les annonces viennent du serveur
     this.items = ListingService.getPublic();
     this.applyFilters();
   }
@@ -246,7 +247,6 @@ export default class ListingsPage extends Page {
     });
 
     const overlay = document.createElement('div');
-    overlay.className = 'filter-panel-overlay';
     overlay.innerHTML = panel.render();
     document.body.appendChild(overlay);
     panel.bindEvents(overlay);
