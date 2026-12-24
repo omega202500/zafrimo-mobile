@@ -13,6 +13,7 @@ export default class BlockedUsersPage extends Page {
   }
 
   async onEnter() {
+    try { await Moderation.load(); } catch (e) { /* réseau coupé : liste locale */ }
     this.users = Moderation.blockedUsers();
   }
 
