@@ -19,6 +19,7 @@ export default class MyListingsPage extends Page {
 
   async onEnter() {
     this.user = Auth.user();
+    await ListingService.loadMine(); // GET /listings/me : mes annonces, y compris masquées ou en attente
     this.listings = ListingService.getMine(this.user);
   }
 

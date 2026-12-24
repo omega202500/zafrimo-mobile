@@ -35,7 +35,12 @@ export default class ListingPublishPage extends Page {
     const user = Auth.user();
 
     if (this.isEdit) {
-      this.listing = ListingService.getById(this.params.id);
+      try {
+        this.listing = await ListingService.fetch(this.params.id);
+      } catch (e) {
+        this.listing = ListingService.getById(this.params.id);
+        if (!this.listing) throw e;
+      }
       if (!this.listing || !ListingService.isAuthor(this.listing, user)) {
         this.redirected = true;
         this.app.router.go('/listings');
@@ -96,7 +101,7 @@ export default class ListingPublishPage extends Page {
             <h3 style="margin-bottom: 14px;">${this.t('listings.details')}</h3>
 
             <label class="field-label">${this.t('listings.kind')}</label>
-            <div class="chips" style="margin-bottom: 12px;">
+            <div class="chips" id="kind" style="margin-bottom: 12px;">
               ${KINDS.map(k => `
                 <button type="button" class="chip ${this.kind === k ? 'on' : ''}" data-kind="${k}">${this.t('kind.' + k)}</button>
               `).join('')}
@@ -196,6 +201,7 @@ export default class ListingPublishPage extends Page {
     this.el.querySelectorAll('.chip[data-kind]').forEach(btn => {
       btn.onclick = () => {
         this.kind = btn.dataset.kind;
+        setFieldError(this.el, 'kind', '');
         this.el.querySelectorAll('.chip[data-kind]').forEach(b => b.classList.remove('on'));
         btn.classList.add('on');
 
@@ -371,6 +377,14 @@ export default class ListingPublishPage extends Page {
     const area = parseInt(this.el.querySelector('#area').value) || 0;
 
     let hasError = false;
+
+    // Le type d'annonce (vente / location / saisonnier) est obligatoire côté serveur
+    if (!this.kind) {
+      setFieldError(this.el, 'kind', this.t('listings.errKind'));
+      hasError = true;
+    } else {
+      setFieldError(this.el, 'kind', '');
+    }
 
     if (!Validator.minLength(title, 5)) {
       setFieldError(this.el, 'title', this.t('listings.errTitle'));

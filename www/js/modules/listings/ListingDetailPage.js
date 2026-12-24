@@ -22,7 +22,12 @@ export default class ListingDetailPage extends Page {
 
   async onEnter() {
     const user = Auth.user();
-    this.listing = ListingService.getById(this.params.id);
+    try {
+      this.listing = await ListingService.fetch(this.params.id); // GET /listings/{id} (null si introuvable)
+    } catch (e) {
+      this.listing = ListingService.getById(this.params.id);     // réseau coupé : version déjà en mémoire
+      if (!this.listing) throw e;
+    }
     this.isMine = ListingService.isAuthor(this.listing, user);
   }
     // Carte de localisation : mini-carte si l'annonceur a donné une position, sinon lien vers l'adresse
