@@ -86,7 +86,7 @@ export default class ListingPublishPage extends Page {
           <div class="glass card card-white">
             <h3 style="margin-bottom: 14px;">${this.t('listings.photos')}</h3>
             <div class="photo-preview" id="photoPreview" style="height: 160px; border-radius: 16px; background: var(--glass); display: grid; place-items: center; margin-bottom: 12px; border: 2px dashed var(--text-2);">
-              <span style="font-size: 32px;">📷</span>
+              <span style="font-size: 32px;"><i class="fa-solid fa-camera" aria-hidden="true"></i></span>
             </div>
             <p class="field-error" id="photoError" style="display: none;"></p>
             <div class="row">
@@ -162,15 +162,15 @@ export default class ListingPublishPage extends Page {
           </div>
 
           <div class="glass card card-white">
-            <h3 style="margin-bottom: 6px;">📍 ${this.t('listings.location')}</h3>
+            <h3 style="margin-bottom: 6px;"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${this.t('listings.location')}</h3>
             <p class="muted" style="margin-bottom: 12px;">${this.t('listings.locationHint')}</p>
             <div class="row loc-actions">
-              <button type="button" class="chip" id="locGps">📍 ${this.t('listings.useMyLocation')}</button>
-              <button type="button" class="chip" id="locAddress">🔎 ${this.t('listings.locateAddress')}</button>
+              <button type="button" class="chip" id="locGps"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${this.t('listings.useMyLocation')}</button>
+              <button type="button" class="chip" id="locAddress"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> ${this.t('listings.locateAddress')}</button>
             </div>
             <p class="loc-status" id="locStatus" hidden></p>
             <div id="locPreview"></div>
-            <button type="button" class="chip" id="locClear" hidden>✕ ${this.t('listings.locationRemove')}</button>
+            <button type="button" class="chip" id="locClear" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i> ${this.t('listings.locationRemove')}</button>
           </div>
 
           <button type="submit" class="btn btn-lime" id="submitBtn">
@@ -234,10 +234,12 @@ export default class ListingPublishPage extends Page {
   }
 
   // Message sous les boutons de localisation (erreur = rouge)
-  setLocStatus(text = '', isError = false) {
+  setLocStatus(text = '', isError = false, ok = false) {
     const el = this.el.querySelector('#locStatus');
     if (!el) return;
-    el.textContent = text;
+    el.textContent = '';
+    if (ok && text) el.insertAdjacentHTML('afterbegin', '<i class="fa-solid fa-check" aria-hidden="true"></i> ');
+    el.append(text);
     el.hidden = !text;
     el.classList.toggle('is-error', isError);
   }
@@ -250,7 +252,7 @@ export default class ListingPublishPage extends Page {
       ? `<iframe class="map-frame" src="${LocationService.embedUrl(this.lat, this.lng)}" loading="lazy" referrerpolicy="no-referrer" title="${this.t('listings.location')}"></iframe>`
       : '';
     this.el.querySelector('#locClear').hidden = !has;
-    this.setLocStatus(has ? `✓ ${this.t('listings.locationSet')}` : '');
+    this.setLocStatus(has ? this.t('listings.locationSet') : '', false, has);
   }
 
   async locateWithGps() {
@@ -329,7 +331,7 @@ export default class ListingPublishPage extends Page {
       preview.style.backgroundImage = '';
       preview.style.borderStyle = 'dashed';
       preview.style.borderColor = 'var(--text-2)';
-      preview.innerHTML = '<span style="font-size: 32px;">📷</span>';
+      preview.innerHTML = '<span style="font-size: 32px;"><i class="fa-solid fa-camera" aria-hidden="true"></i></span>';
     }
   }
 
@@ -337,7 +339,7 @@ export default class ListingPublishPage extends Page {
     const container = this.el.querySelector('#photoThumbnails');
     container.innerHTML = this.photos.map((p, i) => `
       <div class="photo-thumbnail ${i === 0 ? 'cover' : ''}" data-index="${i}" style="background-image: url('${p}');">
-        <span class="photo-thumbnail-remove" data-remove="${i}">✕</span>
+        <span class="photo-thumbnail-remove" data-remove="${i}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
       </div>
     `).join('');
 

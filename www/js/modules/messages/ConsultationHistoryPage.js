@@ -28,7 +28,7 @@ export default class ConsultationHistoryPage extends Page {
         <section>
           ${header}
           <div class="glass card" style="text-align: center; padding: 24px;">
-            <div style="font-size: 48px; margin-bottom: 12px;">💬</div>
+            <div style="font-size: 48px; margin-bottom: 12px;"><i class="fa-solid fa-comments" aria-hidden="true"></i></div>
             <h3>${this.t('consultation.noConsultations')}</h3>
             <p class="muted">${this.t('consultation.noConsultationsDesc')}</p>
           </div>

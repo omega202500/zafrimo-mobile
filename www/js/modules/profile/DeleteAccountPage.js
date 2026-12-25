@@ -17,7 +17,7 @@ export default class DeleteAccountPage extends Page {
       <section>
         ${this.header(this.t('deleteAccount.title'), { back: true })}
         <div class="glass card" style="text-align: center; padding: 24px;">
-          <div style="font-size: 48px; margin-bottom: 12px;">⚠️</div>
+          <div style="font-size: 48px; margin-bottom: 12px;"><i class="fa-solid fa-triangle-exclamation" style="color: var(--error);" aria-hidden="true"></i></div>
           <h2 style="margin-bottom: 8px;">${this.t('deleteAccount.warningTitle')}</h2>
           <p class="muted" style="margin-bottom: 16px;">${this.t('deleteAccount.warningText')}</p>
         </div>

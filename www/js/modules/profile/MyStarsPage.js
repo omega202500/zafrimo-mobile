@@ -40,7 +40,7 @@ export default class MyStarsPage extends Page {
     return `
       <div class="row" style="margin-bottom: 10px;">
         <span>${label}</span>
-        <span class="${ok ? 'price' : 'muted'}">${ok ? '✓ ' : ''}${required} ★</span>
+        <span class="${ok ? 'price' : 'muted'}">${ok ? '<i class="fa-solid fa-check" aria-hidden="true"></i> ' : ''}${required} <i class="fa-solid fa-star" aria-hidden="true"></i></span>
       </div>`;
   }
 
@@ -70,7 +70,7 @@ export default class MyStarsPage extends Page {
         ${this.header(this.t('profile.myStars'), { back: true })}
 
         <div class="glass card" style="text-align: center; padding: 24px;">
-          <div class="stars" style="font-size: 44px; margin-bottom: 8px;">${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, s.starsMax - stars))}</div>
+          <div class="stars" style="font-size: 44px; margin-bottom: 8px;">${'<i class="fa-solid fa-star" aria-hidden="true"></i>'.repeat(stars)}${'<i class="fa-regular fa-star" aria-hidden="true"></i>'.repeat(Math.max(0, s.starsMax - stars))}</div>
           <h3>${stars} / ${s.starsMax}</h3>
           <p class="muted" style="margin-top: 8px;">${this.t('myStars.starsNote')}</p>
         </div>
@@ -86,7 +86,7 @@ export default class MyStarsPage extends Page {
           <h3 style="margin-bottom: 14px;">${this.t('myStars.conditions')}</h3>
           ${conditions.map(c => `
             <div class="row" style="justify-content: flex-start; margin-bottom: 10px;">
-              <span class="${c.ok ? 'price' : 'muted'}" style="width: 24px;">${c.ok ? '✓' : '○'}</span>
+              <span class="${c.ok ? 'price' : 'muted'}" style="width: 24px;">${c.ok ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : '<i class="fa-regular fa-circle" aria-hidden="true"></i>'}</span>
               <span>${c.label}</span>
             </div>`).join('')}
           ${requestZone}

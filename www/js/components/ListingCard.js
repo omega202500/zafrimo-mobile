@@ -30,7 +30,7 @@ export default class ListingCard extends Component {
           ${l.parking > 0 ? `<span>${l.parking} ${t('listings.parking')}</span>` : ''}
         </div>
         <div class="row" style="font-size: 12px; color: var(--text-2); margin-bottom: 12px;">
-          <span>👤 ${escapeHtml(l.owner?.name || '')} ${new StarRating({ value: l.owner?.stars || 0 }).render()}</span>
+          <span><i class="fa-solid fa-user" aria-hidden="true"></i> ${escapeHtml(l.owner?.name || '')} ${new StarRating({ value: l.owner?.stars || 0 }).render()}</span>
         </div>
         <button class="chip on" data-contact="${l.id}" style="margin-bottom: 0;">${t('listings.contact')}</button>
       </div>

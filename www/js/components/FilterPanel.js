@@ -18,7 +18,7 @@ export default class FilterPanel extends Component {
                 <div class="filter-panel glass">
                     <div class="filter-panel-header">
                         <h3>${t('filters.title')}</h3>
-                        <button class="round" id="closeFilter" aria-label="${t('common.close')}">✕</button>
+                        <button class="round" id="closeFilter" aria-label="${t('common.close')}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                     </div>
 
                     <div class="filter-section">

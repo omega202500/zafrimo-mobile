@@ -50,7 +50,7 @@ export default class ConsultantsPage extends Page {
     if (this.consultants.length === 0) {
       return `
         <div class="glass card" style="text-align: center; padding: 24px;">
-          <div style="font-size: 48px; margin-bottom: 12px;">🧑‍💼</div>
+          <div style="font-size: 48px; margin-bottom: 12px;"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></div>
           <h3>${this.t('consultants.empty')}</h3>
           <p class="muted">${this.t('consultants.emptyDesc')}</p>
         </div>

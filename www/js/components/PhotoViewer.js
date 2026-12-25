@@ -30,7 +30,7 @@ export default class PhotoViewer {
         host.innerHTML = `
             <div class="viewer-top">
                 ${many ? '<span class="viewer-counter"></span>' : ''}
-                <button type="button" class="viewer-close" aria-label="${t('viewer.close')}">✕</button>
+                <button type="button" class="viewer-close" aria-label="${t('viewer.close')}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="viewer-track">
                 ${list.map(src => `

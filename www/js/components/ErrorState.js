@@ -6,7 +6,7 @@ export default class ErrorState {
         const t = (key) => I18n.t(key);
         return `
             <section class="system-state">
-                <div class="system-icon">${offline ? '📡' : '⚠️'}</div>
+                <div class="system-icon">${offline ? '<i class="fa-solid fa-wifi" aria-hidden="true"></i>' : '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>'}</div>
                 <h1>${t(offline ? 'system.offlineTitle' : 'system.errorTitle')}</h1>
                 <p class="muted">${t(offline ? 'system.offlineText' : 'system.errorText')}</p>
                 <button class="btn btn-lime" data-retry>${t('system.retry')}</button>

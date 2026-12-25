@@ -23,7 +23,7 @@ export default class ChangePasswordPage extends Page {
         <section>
           ${this.header(this.t('settings.changePassword'), { back: true })}
           <div class="glass card" style="text-align: center; padding: 32px 20px;">
-            <div style="font-size: 48px; margin-bottom: 16px;">✅</div>
+            <div style="font-size: 48px; margin-bottom: 16px;"><i class="fa-solid fa-circle-check" style="color: var(--lime);" aria-hidden="true"></i></div>
             <h2 style="margin-bottom: 12px;">${this.t('changePwd.doneTitle')}</h2>
             <p class="muted" style="margin-bottom: 24px;">${this.t('changePwd.doneText')}</p>
             <button class="btn btn-lime" data-go="/settings" style="margin-bottom: 0;">${this.t('changePwd.back')}</button>

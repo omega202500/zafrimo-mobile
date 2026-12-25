@@ -59,7 +59,7 @@ export default class MyListingsPage extends Page {
         <section>
           ${this.header(this.t('profile.myListings'), { back: true })}
           <div class="glass card" style="text-align: center; padding: 24px;">
-            <div style="font-size: 48px; margin-bottom: 12px;">🏠</div>
+            <div style="font-size: 48px; margin-bottom: 12px;"><i class="fa-solid fa-house" aria-hidden="true"></i></div>
             <h3>${this.t('myListings.noListings')}</h3>
             <p class="muted" style="margin-bottom: 16px;">${this.t('myListings.noListingsDesc')}</p>
             <button class="btn btn-lime" data-go="/listings/new">${this.t('myListings.publish')}</button>

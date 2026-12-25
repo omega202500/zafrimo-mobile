@@ -64,36 +64,36 @@ export default class ProfilePage extends Page {
         <div class="glass card">
           <h3 style="margin-bottom: 16px;">${this.t('profile.menu')}</h3>
           <div class="menu-item" data-go="/my-listings">
-            <span>🏠</span>
+            <span><i class="fa-solid fa-house" aria-hidden="true"></i></span>
             <span>${this.t('profile.myListings')}</span>
             <span>›</span>
           </div>
           <div class="menu-item" data-go="/my-payments">
-            <span>💳</span>
+            <span><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span>
             <span>${this.t('profile.myPayments')}</span>
             <span>›</span>
           </div>
           ${u.isConsultant ? `
           <div class="menu-item" data-go="/my-earnings">
-            <span>💰</span>
+            <span><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i></span>
             <span>${this.t('profile.myEarnings')}</span>
             <span>›</span>
           </div>
           ` : ''}
           <div class="menu-item" data-go="/my-stars">
-            <span>⭐</span>
+            <span><i class="fa-solid fa-star" aria-hidden="true"></i></span>
             <span>${this.t('profile.myStars')}</span>
             <span>›</span>
           </div>
           ${u.isConsultant ? `
           <div class="menu-item" data-go="/my-rate">
-            <span>📊</span>
+            <span><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></span>
             <span>${this.t('profile.myRate')}</span>
             <span>›</span>
           </div>
           ` : ''}
           <div class="menu-item" data-go="/settings">
-            <span>⚙️</span>
+            <span><i class="fa-solid fa-gear" aria-hidden="true"></i></span>
             <span>${this.t('profile.settings')}</span>
             <span>›</span>
           </div>

@@ -48,14 +48,14 @@ export default class NewsDetailPage extends Page {
 
         <div class="glass card">
           <div class="row" style="margin-bottom: 10px; font-size: 13px; color: var(--text-2);">
-            <span>📅 ${escapeHtml(a.date)}</span>
+            <span><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> ${escapeHtml(a.date)}</span>
             <span>⏱ ${escapeHtml(a.readTime)}</span>
           </div>
 
           <h1 style="font-size: 22px; line-height: 1.35; margin-bottom: 12px;">${escapeHtml(a.title)}</h1>
 
           <div style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--glass-line); border-bottom: 1px solid var(--glass-line); margin-bottom: 16px;">
-            <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--glass); display: grid; place-items: center; font-size: 18px;">✍️</div>
+            <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--glass); display: grid; place-items: center; font-size: 18px;"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i></div>
             <div>
               <div style="font-size: 14px; font-weight: 600;">${escapeHtml(a.author)}</div>
               ${a.authorStars !== undefined
@@ -75,7 +75,7 @@ export default class NewsDetailPage extends Page {
         <div class="glass card">
           <button class="btn btn-glass" data-go="/news/${a.id}/edit">${this.t('news.edit')}</button>
           <div id="deleteZone">
-            <button class="btn btn-glass" id="deleteBtn" style="margin-bottom: 0;">🗑 ${this.t('news.delete')}</button>
+            <button class="btn btn-glass" id="deleteBtn" style="margin-bottom: 0;"><i class="fa-solid fa-trash" aria-hidden="true"></i> ${this.t('news.delete')}</button>
           </div>
         </div>` : ''}
 
@@ -120,7 +120,7 @@ export default class NewsDetailPage extends Page {
         this.app.router.go('/news');
       };
       zone.querySelector('#confirmNo').onclick = () => {
-        zone.innerHTML = `<button class="btn btn-glass" id="deleteBtn" style="margin-bottom: 0;">🗑 ${this.t('news.delete')}</button>`;
+        zone.innerHTML = `<button class="btn btn-glass" id="deleteBtn" style="margin-bottom: 0;"><i class="fa-solid fa-trash" aria-hidden="true"></i> ${this.t('news.delete')}</button>`;
         this.bindEvents();
       };
     };
