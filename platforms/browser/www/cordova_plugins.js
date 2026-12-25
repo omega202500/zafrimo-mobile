@@ -49,7 +49,8 @@ module.exports.metadata =
 // TOP OF METADATA
 {
     "cordova-plugin-statusbar": "4.0.0",
-    "cordova-plugin-camera": "8.0.0"
+    "cordova-plugin-camera": "8.0.0",
+    "cordova-plugin-firebasex": "19.1.0"
 }
 // BOTTOM OF METADATA
 });

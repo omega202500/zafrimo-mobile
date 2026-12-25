@@ -27,6 +27,15 @@ class ConversationService {
         Storage.remove('conversations_custom');   // anciennes données de démonstration
         Storage.remove('conversations_seeded');
         window.addEventListener('zafrimo:logout', () => this.reset());
+        // Pas d'alerte (bannière/son) pour un message de la conversation que l'utilisateur est en train de lire
+        Notifications.addSuppressor(item => item.event === 'message.received' && this.isWatchingLink(item.link));
+    }
+
+    // '/chat/12' ou '/consultation/12' : cette conversation est-elle ouverte à l'écran ?
+    isWatchingLink(link) {
+        const m = String(link || '').match(/^\/(?:chat|consultation)\/(\d+)$/);
+        const conv = m && this.getById(m[1]);
+        return !!(conv && this.listeners.get(conv.id)?.size);
     }
 
     // ---------- Utilitaires internes ----------
@@ -279,7 +288,10 @@ class ConversationService {
         if (conv.messages.some(m => String(m.id) === String(msg.id))) return false;
         conv.messages.push(msg);
         conv.lastAt = msg.sentAt;
-        if (msg.sender === 'other' && !(this.listeners.get(conv.id)?.size)) conv.unread = (conv.unread || 0) + 1;
+        if (msg.sender === 'other') {
+            if (this.listeners.get(conv.id)?.size) Notifications.playSound(0.4); // message reçu dans le chat ouvert : petit son
+            else conv.unread = (conv.unread || 0) + 1;
+        }
         this.notifyListeners(conv.id, msg);
         return true;
     }

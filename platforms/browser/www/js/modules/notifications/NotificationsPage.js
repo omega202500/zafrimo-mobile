@@ -24,7 +24,7 @@ export default class NotificationsPage extends Page {
     const info = Notifications.describe(item);
     return `
       <div class="notif-item ${item.read ? '' : 'unread'}" data-id="${escapeHtml(item.id)}" data-link="${escapeHtml(item.link || '')}">
-        <div class="notif-icon">${info.icon}</div>
+        <div class="notif-icon"><i class="${info.icon}" aria-hidden="true"></i></div>
         <div class="notif-body">
           <div class="row">
             <strong style="font-size: 14px;">${escapeHtml(info.title)}</strong>

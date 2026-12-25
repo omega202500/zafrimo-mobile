@@ -1,72 +1,145 @@
 import Storage from './StorageService.js';
-import Auth from './AuthService.js';
+import Api from './ApiService.js';
 import I18n from './I18nService.js';
-import settings from '../mocks/settings.js';
 
 // Types de notifications (cahier 8.3). "category" = la clé du réglage dans NotificationPrefsService.
 export const EVENTS = {
-    'message.received':  { category: 'messages',      icon: '💬' },
-    'stars.granted':     { category: 'stars',         icon: '⭐' },
-    'stars.removed':     { category: 'stars',         icon: '⭐' },
-    'listing.validated': { category: 'listings',      icon: '✅' },
-    'listing.rejected':  { category: 'listings',      icon: '⚠️' },
-    'report.handled':    { category: 'listings',      icon: '🛡️' },
-    'consultation.paid': { category: 'consultations', icon: '💼' },
-    'payment.confirmed': { category: 'consultations', icon: '💳' },
-    'consultation.ending': { category: 'consultations', icon: '⏳' }
+    'message.received':  { category: 'messages',      icon: 'fa-solid fa-comment-dots' },
+    'stars.granted':     { category: 'stars',         icon: 'fa-solid fa-star' },
+    'stars.removed':     { category: 'stars',         icon: 'fa-regular fa-star' },
+    'listing.validated': { category: 'listings',      icon: 'fa-solid fa-circle-check' },
+    'listing.rejected':  { category: 'listings',      icon: 'fa-solid fa-triangle-exclamation' },
+    'report.handled':    { category: 'listings',      icon: 'fa-solid fa-shield-halved' },
+    'consultation.paid': { category: 'consultations', icon: 'fa-solid fa-briefcase' },
+    'payment.confirmed': { category: 'consultations', icon: 'fa-solid fa-credit-card' },
+    'consultation.ending': { category: 'consultations', icon: 'fa-solid fa-hourglass-half' }
 };
 
-const MAX_ITEMS = 100;
+// Icône par défaut (Font Awesome)
+const DEFAULT_ICON = 'fa-solid fa-bell';
+
+const POLL_MS = 20000;
 export const UNREAD_EVENT = 'zafrimo:unread-changed';
 export const NEW_EVENT = 'zafrimo:notification';
 
-// Centre de notifications. Une notification = { id, uid, event, params, link, createdAt, read }.
-// On stocke l'événement et ses paramètres, jamais le texte : il est traduit à l'affichage.
-// TODO API : GET /notifications · PATCH /notifications/:id/read · POST /notifications/read-all
+const toMs = (iso) => (iso ? new Date(iso).getTime() : Date.now());
+
+// Centre de notifications CONNECTÉ À L'API : GET /notifications · POST /notifications/{id}/read
+//   POST /notifications/read-all · POST /notifications/read-link
+// Une notification = { id, uid, event, params, link, createdAt, read, title, body }.
+// Le serveur fournit l'événement et ses paramètres ; le texte est traduit à l'affichage.
+// Plus aucune notification d'exemple : tout vient de la base de données.
 class NotificationService {
-    // ----- Stockage (une liste par utilisateur) -----
-    key() {
-        const user = Auth.user();
-        return user ? 'notifications:' + user.email : null;
+    constructor() {
+        this.items = [];
+        this.unread = 0;
+        this.loaded = false;
+        this.loading = null;
+        this.timer = null;
+        this.suppressors = [];   // fonctions qui évitent d'alerter pour ce que l'utilisateur est déjà en train de lire
+        this.audio = null;
+
+        // Nettoyage des anciennes notifications de démonstration gardées sur le téléphone
+        try {
+            Object.keys(localStorage)
+                .filter(k => k.startsWith('notifications:') || k.startsWith('notif_seeded:'))
+                .forEach(k => localStorage.removeItem(k));
+        } catch (e) { /* stockage indisponible */ }
+
+        window.addEventListener('zafrimo:logout', () => this.reset());
+        window.addEventListener('zafrimo:login', () => this.refresh().catch(() => {}));
     }
 
-    load() {
-        const key = this.key();
-        return key ? (Storage.get(key) || []) : [];
-    }
-
-    save(list) {
-        const key = this.key();
-        if (key) Storage.set(key, list.slice(0, MAX_ITEMS));
-    }
+    isLogged() { return !!Storage.get('token'); }
 
     emit() {
         window.dispatchEvent(new CustomEvent(UNREAD_EVENT));
     }
 
-    // ----- Lecture -----
+    // Rafraîchissement régulier (appelé une fois au démarrage de l'application)
+    start() {
+        if (this.timer) return;
+        if (this.isLogged()) this.refresh().catch(() => {});
+        this.timer = setInterval(() => {
+            if (this.isLogged()) this.refresh().catch(() => {});
+        }, POLL_MS);
+    }
+
+    reset() {
+        this.items = [];
+        this.unread = 0;
+        this.loaded = false;
+        this.emit();
+    }
+
+    // Ne pas alerter pour une notification déjà visible à l'écran (ex. message de la conversation ouverte)
+    addSuppressor(fn) { this.suppressors.push(fn); }
+
+    mapApi(n) {
+        return {
+            id: n.id,
+            uid: 'srv:' + n.id,
+            event: n.event,
+            params: this.cleanParams(Array.isArray(n.params) ? {} : n.params),
+            link: this.safeLink(n.link),
+            createdAt: toMs(n.created_at),
+            read: !!n.read,
+            title: n.title || '',
+            body: n.body || ''
+        };
+    }
+
+    async refresh() {
+        if (!this.isLogged()) { this.reset(); return; }
+        if (this.loading) return this.loading;
+
+        this.loading = (async () => {
+            const res = await Api.get('/notifications?per_page=50');
+            const incoming = (res.data || []).map(n => this.mapApi(n));
+            const known = new Map(this.items.map(i => [i.uid, i.createdAt]));
+
+            // Nouvelles (ou mises à jour) non lues depuis le dernier passage : bannière et son
+            const fresh = this.loaded
+                ? incoming.filter(i => !i.read && (!known.has(i.uid) || i.createdAt > known.get(i.uid)))
+                : [];
+
+            // On garde les alertes locales (reçues d'un push) qui ne sont pas encore connues du serveur
+            const local = this.items.filter(i => !String(i.uid).startsWith('srv:'));
+            this.items = [...local, ...incoming];
+            this.unread = typeof res.unread_count === 'number' ? res.unread_count : incoming.filter(i => !i.read).length;
+            this.loaded = true;
+            this.emit();
+
+            fresh.forEach(item => {
+                if (this.suppressors.some(fn => { try { return fn(item); } catch (e) { return false; } })) {
+                    this.markRead(item.id);
+                } else {
+                    window.dispatchEvent(new CustomEvent(NEW_EVENT, { detail: { item } }));
+                }
+            });
+        })();
+
+        try { await this.loading; } finally { this.loading = null; }
+    }
+
+    // ----- Lecture (depuis la mémoire, remplie par refresh()) -----
     all() {
-        this.seedDemo();
-        return this.load().sort((a, b) => b.createdAt - a.createdAt);
+        return [...this.items].sort((a, b) => b.createdAt - a.createdAt);
     }
 
     unreadCount() {
-        this.seedDemo();
-        return this.load().filter(n => !n.read).length;
+        return this.unread;
     }
 
     category(item) {
         return (EVENTS[item.event] || {}).category || 'listings';
     }
 
-    // ----- Ajout (reçu du serveur, d'un push ou d'une action locale) -----
-    // uid : identifiant unique pour éviter les doublons (ex. 'pay:p123')
-    // silent : true = pas de bannière (l'écran affiche déjà l'information)
+    // ----- Alerte locale (ex. push reçu l'application ouverte) : n'est pas enregistrée ici -----
+    // uid : identifiant unique pour éviter les doublons. silent : true = pas de bannière.
     add({ event, params = {}, link = '', uid = null, silent = false }) {
-        if (!EVENTS[event] || !this.key()) return null;
-
-        const list = this.load();
-        if (uid && list.some(n => n.uid === uid)) return null;
+        if (!EVENTS[event]) return null;
+        if (uid && this.items.some(n => n.uid === uid)) return null;
 
         const item = {
             id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6),
@@ -75,18 +148,19 @@ class NotificationService {
             params: this.cleanParams(params),
             link: this.safeLink(link),
             createdAt: Date.now(),
-            read: false
+            read: false,
+            title: '',
+            body: ''
         };
-        this.save([item, ...list]);
+        this.items = [item, ...this.items];
+        this.unread += 1;
         this.emit();
 
-        if (!silent) {
-            window.dispatchEvent(new CustomEvent(NEW_EVENT, { detail: { item } }));
-        }
+        if (!silent) window.dispatchEvent(new CustomEvent(NEW_EVENT, { detail: { item } }));
         return item;
     }
 
-    // Les paramètres peuvent venir d'un push : on ne garde que du texte court et des nombres
+    // Les paramètres peuvent venir du serveur : on ne garde que du texte court et des nombres
     cleanParams(params) {
         return Object.fromEntries(
             Object.entries(params || {})
@@ -100,37 +174,61 @@ class NotificationService {
         return typeof link === 'string' && /^\/[\w\-\/%.@]*$/.test(link) ? link : '';
     }
 
-    // ----- Marquer comme lu -----
+    // ----- Marquer comme lu (mémoire tout de suite, puis serveur) -----
     update(predicate) {
-        const list = this.load();
-        let changed = false;
-        list.forEach(n => {
-            if (!n.read && predicate(n)) {
-                n.read = true;
-                changed = true;
-            }
+        let changed = 0;
+        this.items.forEach(n => {
+            if (!n.read && predicate(n)) { n.read = true; changed++; }
         });
         if (changed) {
-            this.save(list);
+            this.unread = Math.max(0, this.unread - changed);
             this.emit();
         }
+        return changed;
     }
 
-    markRead(id) { this.update(n => n.id === id); }
-    markAllRead() { this.update(() => true); }
-    markReadByLink(link) { if (link) this.update(n => n.link === link); }
-    markReadByUid(uid) { if (uid) this.update(n => n.uid === uid); }
+    serverId(id) { return /^\d+$/.test(String(id)) ? String(id) : null; }
+
+    markRead(id) {
+        const done = this.update(n => String(n.id) === String(id));
+        const sid = this.serverId(id);
+        if (done && sid && this.isLogged()) Api.post('/notifications/' + sid + '/read').catch(() => {});
+    }
+
+    markAllRead() {
+        this.items.forEach(n => { n.read = true; });
+        this.unread = 0;
+        this.emit();
+        if (this.isLogged()) Api.post('/notifications/read-all').catch(() => {});
+    }
+
+    markReadByLink(link) {
+        if (!link) return;
+        const done = this.update(n => n.link === link);
+        if (done && this.isLogged()) Api.post('/notifications/read-link', { link }).catch(() => {});
+    }
+
+    markReadByUid(uid) {
+        if (!uid) return;
+        const item = this.items.find(n => n.uid === uid);
+        if (item) this.markRead(item.id);
+    }
 
     // ----- Affichage -----
-    // Renvoie { icon, title, text } traduits. À échapper avec escapeHtml avant tout innerHTML.
+    // Renvoie { icon, title, text } : icon = classes Font Awesome (constantes), title/text traduits (à échapper avec escapeHtml).
     describe(item) {
-        const meta = EVENTS[item.event] || { icon: '🔔' };
+        const meta = EVENTS[item.event] || { icon: DEFAULT_ICON };
         const fill = (text) => text.replace(/\{(\w+)\}/g, (m, name) =>
             item.params && item.params[name] !== undefined ? item.params[name] : '');
+        const tr = (suffix, fallback) => {
+            const key = 'notif.' + item.event + '.' + suffix;
+            const t = I18n.t(key);
+            return t && t !== key ? fill(t) : fallback;
+        };
         return {
             icon: meta.icon,
-            title: fill(I18n.t('notif.' + item.event + '.title')),
-            text: fill(I18n.t('notif.' + item.event + '.text'))
+            title: tr('title', item.title || ''),
+            text: tr('text', item.body || '')
         };
     }
 
@@ -145,34 +243,18 @@ class NotificationService {
         return I18n.t('notif.time.days').replace('{n}', String(days));
     }
 
-    // TEST uniquement : quelques notifications d'exemple à la première connexion
-    seedDemo() {
-        const user = Auth.user();
-        if (!settings.mockNotifications || !user) return;
-
-        const flag = 'notif_seeded:' + user.email;
-        if (Storage.get(flag)) return;
-        Storage.set(flag, true);
-
-        const ago = (minutes) => Date.now() - minutes * 60000;
-        const sample = (event, params, link, minutes, read) => ({
-            id: 'seed-' + event + '-' + minutes,
-            uid: null,
-            event,
-            params,
-            link,
-            createdAt: ago(minutes),
-            read
-        });
-
-        this.save([
-            sample('message.received', { name: 'Giulia R.' }, '/messages', 10, false),
-            sample('stars.granted', { n: 3 }, '/my-stars', 120, false),
-            sample('listing.validated', { title: 'Villa Aurora' }, '/my-listings', 60 * 26, false),
-            sample('consultation.ending', { name: 'Giulia R.', minutes: 10 }, '/messages', 60 * 50, true),
-            sample('payment.confirmed', { name: 'Giulia R.' }, '/my-payments', 60 * 72, true),
-            sample('report.handled', {}, '', 60 * 96, true)
-        ]);
+    // ----- Son de notification (volume de 0 à 1) -----
+    playSound(volume = 1) {
+        try {
+            if (!this.audio) {
+                this.audio = new Audio('audio/notify.wav');
+                this.audio.preload = 'auto';
+            }
+            const sound = this.audio.cloneNode();
+            sound.volume = Math.max(0, Math.min(1, volume));
+            const p = sound.play();
+            if (p && p.catch) p.catch(() => {}); // navigateur sans interaction préalable : on ignore
+        } catch (e) { /* pas de son disponible */ }
     }
 }
 

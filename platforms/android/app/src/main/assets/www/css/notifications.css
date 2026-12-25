@@ -52,9 +52,11 @@
     background: var(--glass);
     display: grid;
     place-items: center;
-    font-size: 20px;
+    font-size: 18px;
     flex: none;
+    color: var(--lime);
 }
+.notif-item:not(.unread) .notif-icon { color: rgba(255, 255, 255, .65); }
 .notif-body { flex: 1; min-width: 0; }
 .notif-body .row { margin-bottom: 4px; align-items: flex-start; }
 .notif-time { font-size: 11px; white-space: nowrap; }
@@ -81,7 +83,7 @@
     cursor: pointer;
     animation: notif-in .25s ease-out;
 }
-.notif-banner-icon { font-size: 22px; }
+.notif-banner-icon { font-size: 20px; color: var(--lime); }
 .notif-banner-body { min-width: 0; }
 .notif-banner-body strong { display: block; font-size: 14px; }
 .notif-banner-body p { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }

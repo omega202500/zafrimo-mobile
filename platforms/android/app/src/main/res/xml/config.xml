@@ -7,6 +7,10 @@
     <feature name="Camera">
         <param name="android-package" value="org.apache.cordova.camera.CameraLauncher" />
     </feature>
+    <feature name="FirebasePlugin">
+        <param name="android-package" value="org.apache.cordova.firebase.FirebasePlugin" />
+        <param name="onload" value="true" />
+    </feature>
     <name>ZAFrimo</name>
     <description>Immobiliare e consulenza in Italia</description>
     <author>Joel Omega</author>
@@ -25,6 +29,8 @@
     </config-file>
     <preference name="loglevel" value="DEBUG" />
     <preference name="StatusBarOverlaysWebView" value="false" />
+    <preference name="FIREBASE_MESSAGING_IMMEDIATE_PAYLOAD_DELIVERY" value="false" />
+    <preference name="GradlePluginGoogleServicesEnabled" value="true" />
     <preference name="SplashScreen" value="screen" />
     <preference name="SplashScreenDelay" value="1500" />
     <preference name="AutoHideSplashScreen" value="true" />
