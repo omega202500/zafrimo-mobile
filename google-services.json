@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "332594040560",
+    "project_id": "zafrimo-daac8",
+    "storage_bucket": "zafrimo-daac8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:332594040560:android:0872e4326fbec8446c3c35",
+        "android_client_info": {
+          "package_name": "it.zafrimo.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASHiRDP7uVIBsXYQ3T8u564qCPZLEEy1U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
