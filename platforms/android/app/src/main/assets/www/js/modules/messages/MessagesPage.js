@@ -91,7 +91,7 @@ export default class MessagesPage extends Page {
     if (this.conversations.length === 0) {
       return `
         <div class="glass card" style="text-align: center; padding: 24px;">
-          <div style="font-size: 48px; margin-bottom: 12px;">💬</div>
+          <div style="font-size: 48px; margin-bottom: 12px;"><i class="fa-solid fa-comments" aria-hidden="true"></i></div>
           <h3>${this.t('messages.noConversations')}</h3>
           <p class="muted" style="margin-bottom: 16px;">${this.t('messages.noConversationsDesc')}</p>
           <button class="btn btn-lime" data-link="/listings">${this.t('messages.browseListings')}</button>

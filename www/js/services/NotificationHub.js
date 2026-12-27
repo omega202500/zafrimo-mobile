@@ -1,4 +1,5 @@
 import Notifications from './NotificationService.js';
+import SocketService from './SocketService.js';
 import ConversationService from './ConversationService.js';
 import Prefs from './NotificationPrefsService.js';
 import PushService from './PushService.js';
@@ -19,6 +20,7 @@ class NotificationHub {
         if (this.started) return;
         this.started = true;
 
+        SocketService.start(); // connexion temps réel (si activée dans config.js)
         Notifications.start(); // charge les notifications du serveur et les rafraîchit régulièrement
         window.addEventListener(UNREAD_EVENT, () => this.refreshBadges());
         window.addEventListener(NEW_EVENT, (e) => this.showBanner(e.detail && e.detail.item));

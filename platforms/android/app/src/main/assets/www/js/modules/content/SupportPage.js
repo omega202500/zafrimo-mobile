@@ -33,7 +33,7 @@ export default class SupportPage extends Page {
         ${this.header(this.t('support.title'), { back: true })}
 
         <div class="glass card support-hero">
-          <div style="font-size: 48px;">🛟</div>
+          <div style="font-size: 48px;"><i class="fa-solid fa-life-ring" aria-hidden="true"></i></div>
           <h3>${this.t('support.title')}</h3>
           <p class="muted">${this.t('support.intro')}</p>
         </div>

@@ -27,6 +27,17 @@ class ConversationService {
         Storage.remove('conversations_custom');   // anciennes données de démonstration
         Storage.remove('conversations_seeded');
         window.addEventListener('zafrimo:logout', () => this.reset());
+
+        // Temps réel (WebSocket) : messages reçus et coches « lu » instantanés
+        this.realtime = false;
+        this.tick = 0;
+        window.addEventListener('zafrimo:ws-status', (e) => { this.realtime = !!e.detail.connected; });
+        window.addEventListener('zafrimo:ws-event', (e) => {
+            const { event, data } = e.detail || {};
+            if (event === 'message.sent' && data && data.message) this.handleIncoming(data.message);
+            if (event === 'messages.read' && data) this.handleRead(data.conversation_id, data.message_ids);
+        });
+
         // Pas d'alerte (bannière/son) pour un message de la conversation que l'utilisateur est en train de lire
         Notifications.addSuppressor(item => item.event === 'message.received' && this.isWatchingLink(item.link));
     }
@@ -129,6 +140,7 @@ class ConversationService {
         if (this.pollList) return;
         if (this.isLogged()) this.refresh().catch(() => {});
         this.pollList = setInterval(() => {
+            if (this.realtime && (++this.tick % 3) !== 0) return; // WebSocket actif : on vérifie 3 fois moins souvent
             if (this.isLogged()) this.refresh().catch(() => {});
         }, POLL_LIST_MS);
     }
@@ -377,7 +389,12 @@ class ConversationService {
     onMessage(convId, callback) {
         if (!this.listeners.has(convId)) this.listeners.set(convId, new Set());
         this.listeners.get(convId).add(callback);
-        if (!this.pollChat) this.pollChat = setInterval(() => this.pollWatched(), POLL_CHAT_MS);
+        if (!this.pollChat) {
+            this.pollChat = setInterval(() => {
+                if (this.realtime && (++this.tick % 8) !== 0) return; // WebSocket actif : simple filet de sécurité
+                this.pollWatched();
+            }, POLL_CHAT_MS);
+        }
 
         return () => {
             const key = this.getById(convId)?.id ?? convId;

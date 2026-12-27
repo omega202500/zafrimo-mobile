@@ -56,7 +56,7 @@ export default class NotificationsPage extends Page {
 
         ${this.items.length === 0 ? `
         <div class="glass card" style="text-align: center; padding: 24px;">
-          <div style="font-size: 48px; margin-bottom: 12px;">🔔</div>
+          <div style="font-size: 48px; margin-bottom: 12px;"><i class="fa-solid fa-bell" aria-hidden="true"></i></div>
           <h3>${this.t('notif.empty')}</h3>
           <p class="muted">${this.t('notif.emptyDesc')}</p>
         </div>

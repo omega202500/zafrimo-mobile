@@ -63,7 +63,7 @@ export default class ListingsPage extends Page {
           <strong>${escapeHtml(currentCity)} ⌄</strong>
         </div>
         ${Auth.isLogged() ? `<div class="topbar-actions">
-          <button class="round" data-go="/notifications" aria-label="${this.t('notif.title')}">🔔</button>
+          <button class="round" data-go="/notifications" aria-label="${this.t('notif.title')}"><i class="fa-solid fa-bell" aria-hidden="true"></i></button>
           <button class="round profile-btn" data-go="/profile" aria-label="${this.t('nav.profile')}">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
           </button>
@@ -73,7 +73,7 @@ export default class ListingsPage extends Page {
       <div class="row">
         <input id="searchInput" class="field" style="margin:0" placeholder="${this.t('listings.searchPlaceholder')}" value="${escapeHtml(ListingService.filters.query)}">
         <button class="round" id="filterBtn" style="position: relative;">
-          ☰
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
           ${filterCount > 0 ? `<span class="filter-badge">${filterCount}</span>` : ''}
         </button>
       </div>

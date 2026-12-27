@@ -25,3 +25,19 @@ export const API_URL = USE_PROD ? PROD_API_URL : devApiUrl();
 
 // Racine du serveur (sans /api) : sert à construire les URLs des images (/storage/...)
 export const ASSET_URL = API_URL.replace(/\/api\/?$/, '');
+
+// Temps réel (WebSocket Laravel Reverb)
+//  - Render gratuit : pas de WebSocket possible -> enabled: false (rafraîchissement régulier)
+//  - Développement  : serveur lancé avec `php artisan reverb:start`
+//  - Production VPS : renseigner PROD_WS avec le nom de domaine du VPS (wss, port 443)
+const PROD_WS = { enabled: false, host: '', port: 443, tls: true, key: '' };
+
+function devHost() {
+  const platform = typeof window !== 'undefined' && window.cordova && window.cordova.platformId;
+  return DEV_HOST_OVERRIDE || (platform === 'android' ? '10.0.2.2' : '127.0.0.1');
+}
+
+// key = REVERB_APP_KEY du .env du serveur (clé publique)
+export const WS = USE_PROD
+  ? PROD_WS
+  : { enabled: true, host: devHost(), port: 8080, tls: false, key: 'zafrimo-local-key' };

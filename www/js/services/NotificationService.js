@@ -48,6 +48,11 @@ class NotificationService {
 
         window.addEventListener('zafrimo:logout', () => this.reset());
         window.addEventListener('zafrimo:login', () => this.refresh().catch(() => {}));
+
+        // Temps réel : une notification vient d'être créée côté serveur -> on la charge tout de suite (bannière + son)
+        window.addEventListener('zafrimo:ws-event', (e) => {
+            if (e.detail && e.detail.event === 'notification.created') this.refresh().catch(() => {});
+        });
     }
 
     isLogged() { return !!Storage.get('token'); }

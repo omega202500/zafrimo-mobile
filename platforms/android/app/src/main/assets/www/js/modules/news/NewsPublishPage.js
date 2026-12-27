@@ -84,7 +84,7 @@ export default class NewsPublishPage extends Page {
 
         <div class="glass card">
           <h3 style="margin-bottom: 12px;">${this.t('news.photo')}</h3>
-          <div class="photo-preview" id="photoPreview"><span>📷</span><img id="photoImg" alt="" style="display: none;"></div>
+          <div class="photo-preview" id="photoPreview"><span><i class="fa-solid fa-camera" aria-hidden="true"></i></span><img id="photoImg" alt="" style="display: none;"></div>
           <p class="field-error" id="photoError" style="display: none;"></p>
           <div class="row">
             <button type="button" class="chip" id="pickGallery">${this.t('news.gallery')}</button>

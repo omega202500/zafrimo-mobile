@@ -33,7 +33,7 @@ export default class RegisterPage extends Page {
 
           <!-- Bouton de sélection de la langue -->
           <div class="menu-item" data-go="/language" style="cursor: pointer; margin-bottom: 20px;">
-            <span>🌐</span>
+            <span><i class="fa-solid fa-globe" aria-hidden="true"></i></span>
             <span>${this.t('settings.language')}</span>
             <span class="muted">${I18n.getLangName(I18n.getCurrentLang())}</span>
             <span>›</span>

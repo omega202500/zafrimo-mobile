@@ -46,7 +46,7 @@ export default class ResetPasswordPage extends Page {
           <div class="hero"></div>
           <div class="content">
             <div class="glass card" style="text-align: center; padding: 32px 20px;">
-              <div style="font-size: 48px; margin-bottom: 16px;">✅</div>
+              <div style="font-size: 48px; margin-bottom: 16px;"><i class="fa-solid fa-circle-check" style="color: var(--lime);" aria-hidden="true"></i></div>
               <h2 style="margin-bottom: 12px;">${this.t('reset.doneTitle')}</h2>
               <p class="muted" style="margin-bottom: 24px;">${this.t('reset.doneText')}</p>
               <button class="btn btn-lime" data-go="/login" style="margin-bottom: 0;">${this.t('reset.toLogin')}</button>
