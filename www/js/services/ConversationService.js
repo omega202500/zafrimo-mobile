@@ -4,6 +4,7 @@ import Storage from './StorageService.js';
 import Moderation from './ModerationService.js';
 import Notifications from './NotificationService.js';
 import I18n from './I18nService.js';
+import Prefs from './ChatPrefs.js';
 
 const LOCALES = { it: 'it-IT', fr: 'fr-FR', en: 'en-GB' };
 const POLL_CHAT_MS = 4000;    // chat ouvert : vérification des nouveaux messages (repli si pas de WebSocket)
@@ -139,8 +140,7 @@ class ConversationService {
     // Démarre le rafraîchissement régulier (appelé une fois par l'application)
     start() {
         if (this.pollList) return;
-        // Démarrage différé : l'écran d'abord, les requêtes d'arrière-plan ensuite
-        setTimeout(() => { if (this.isLogged()) this.refresh().catch(() => {}); }, 3500);
+        if (this.isLogged()) this.refresh().catch(() => {});
         this.pollList = setInterval(() => {
             if (this.realtime && (++this.tick % 3) !== 0) return; // WebSocket actif : on vérifie 3 fois moins souvent
             if (document.hidden) return;
@@ -309,7 +309,7 @@ class ConversationService {
         conv.messages.push(msg);
         conv.lastAt = msg.sentAt;
         if (msg.sender === 'other') {
-            if (this.listeners.get(conv.id)?.size) Notifications.playSound(0.4); // message reçu dans le chat ouvert : petit son
+            if (this.listeners.get(conv.id)?.size) { if (!Prefs.get(conv.id).muted) Notifications.playSound(0.4); } // message reçu dans le chat ouvert : petit son
             else conv.unread = (conv.unread || 0) + 1;
         }
         this.notifyListeners(conv.id, msg);
