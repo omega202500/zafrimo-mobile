@@ -222,6 +222,7 @@ export default class ChatView {
         return `
             <div class="chat-message ${isMe ? 'me' : 'other'}" data-msg-id="${escapeHtml(String(msg.id))}">
                 <div class="chat-bubble">
+                    ${msg.reply ? `<div class="quote" data-ref="${escapeHtml(String(msg.reply.id))}"><strong>${escapeHtml(this.authorName(msg.reply.mine))}</strong><span>${escapeHtml(msg.reply.text || '')}</span></div>` : ''}
                     ${msg.type === 'audio' ? this.renderVoice(msg, isMe) : `<div class="chat-text">${escapeHtml(msg.text)}</div>`}
                     <div class="chat-time">${time}${isMe ? ticks(this.statusOf(msg)) : ''}</div>
                 </div>
@@ -277,6 +278,50 @@ export default class ChatView {
         this.player = this.playing = null;
     }
 
+    authorName(mine) {
+        return mine ? ({ fr: 'Vous', en: 'You', it: 'Tu' }[I18n.getCurrentLang()] || 'Vous') : (this.conv.other?.name || '');
+    }
+
+    startReply(root, row) {
+        const msg = this.conv.messages.find(m => String(m.id) === row.dataset.msgId);
+        if (!msg) return;
+        this.conv.replyTo = msg.id;
+        const bar = root.querySelector('.reply-bar');
+        if (!bar) return; // saisie désactivée (bloqué ou consultation terminée)
+        bar.querySelector('strong').textContent = this.authorName(msg.sender === 'me');
+        bar.querySelector('span').textContent = msg.type === 'audio' ? '🎤' : msg.text;
+        bar.hidden = false;
+        root.querySelector('#chatInput')?.focus();
+    }
+
+    endReply(root) {
+        this.conv.replyTo = null;
+        const bar = root.querySelector('.reply-bar');
+        if (bar) bar.hidden = true;
+    }
+
+    // Glisser un message vers la droite (ou double-clic sur PC) pour y répondre
+    bindReply(root) {
+        const box = root.querySelector('.chat-messages');
+        let start = null;
+        box.addEventListener('touchstart', e => {
+            const row = e.target.closest('.chat-message');
+            start = row && { row, x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }, { passive: true });
+        box.addEventListener('touchend', e => {
+            if (!start) return;
+            const dx = e.changedTouches[0].clientX - start.x;
+            const dy = Math.abs(e.changedTouches[0].clientY - start.y);
+            if (dx > 60 && dy < 40) this.startReply(root, start.row);
+            start = null;
+        }, { passive: true });
+        box.addEventListener('dblclick', e => {
+            const row = e.target.closest('.chat-message');
+            if (row) this.startReply(root, row);
+        });
+        root.querySelector('.reply-bar button').onclick = () => this.endReply(root);
+    }
+
     renderInput() {
         if (this.isExpired) {
             return `
@@ -295,6 +340,7 @@ export default class ChatView {
         }
         return `
             <div class="chat-input chat-composer">
+                <div class="reply-bar" hidden><div><strong></strong><span></span></div><button type="button" class="chat-icon" aria-label="Annuler">✕</button></div>
                 <div class="chat-input-row" id="chatInputRow">
                     <div class="composer-pill">
                         <button type="button" class="chat-icon" data-emoji aria-label="Emoji">${I.smile}</button>
@@ -335,6 +381,9 @@ export default class ChatView {
         const status = root.querySelector('#voiceStatus');
         if (!input || !sendBtn) return;
 
+        this.conv.replyTo = null;
+        this.bindReply(root);
+
         // Micro quand le champ est vide, bouton Envoyer dès qu'on écrit
         const swap = () => { const has = !!input.value.trim(); sendBtn.hidden = !has; voiceBtn.hidden = has; };
         input.oninput = swap;
@@ -342,6 +391,8 @@ export default class ChatView {
         root.querySelector('.chat-messages').onclick = e => {
             const play = e.target.closest('.voice-play');
             if (play) this.toggleVoice(play.closest('.voice-msg'));
+            const quote = e.target.closest('.quote');
+            if (quote) root.querySelector(`[data-msg-id="${CSS.escape(quote.dataset.ref)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         };
 
         sendBtn.onclick = async () => {
@@ -349,7 +400,7 @@ export default class ChatView {
             if (!text || sendBtn.disabled) return;
             sendBtn.disabled = true; // évite un double envoi pendant l'attente du serveur
             try {
-                if (await onSend(text)) { input.value = ''; swap(); input.focus(); }
+                if (await onSend(text)) { input.value = ''; this.endReply(root); swap(); input.focus(); }
             } finally {
                 sendBtn.disabled = false;
             }
@@ -503,6 +554,7 @@ export default class ChatView {
             const send = this.voiceSendCallback;
             this.voiceSendCallback = null;
             if (!send || !(await send('', { src, durationMs }))) throw new Error('send-failed');
+            this.endReply(root);
             this.clearVoicePreview(root);
             status.hidden = true;
             status.textContent = '';

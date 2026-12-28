@@ -5,7 +5,7 @@ const MAX_DURATION_MS = 700;   // au-delà, ce n'est plus un balayage mais un ge
 const MAX_VERTICAL_RATIO = 0.6; // le mouvement doit être surtout horizontal
 
 // Éléments sur lesquels un balayage ne doit jamais changer de rubrique
-const BLOCKED = 'input, textarea, select, [data-no-swipe], .photo-gallery, .viewer, .modal-backdrop, .sheet-backdrop, .filter-panel';
+const BLOCKED = 'input, textarea, select, [data-no-swipe], .photo-gallery, .viewer, .modal-backdrop, .sheet-backdrop, .filter-panel, nav';
 
 // Balayage horizontal entre les rubriques principales (cahier 7.1)
 export default class TabSwipe {
@@ -18,9 +18,9 @@ export default class TabSwipe {
         const view = document.getElementById('view');
         if (!view) return;
 
-        view.addEventListener('touchstart', (e) => this.onStart(e, view), { passive: true });
-        view.addEventListener('touchend', (e) => this.onEnd(e), { passive: true });
-        view.addEventListener('touchcancel', () => { this.origin = null; }, { passive: true });
+        document.body.addEventListener('touchstart', (e) => this.onStart(e, view), { passive: true });
+        document.body.addEventListener('touchend', (e) => this.onEnd(e), { passive: true });
+        document.body.addEventListener('touchcancel', () => { this.origin = null; }, { passive: true });
     }
 
     // Un geste ne doit pas partir d'un champ de saisie, d'une fenêtre ouverte
@@ -29,7 +29,7 @@ export default class TabSwipe {
         if (document.body.classList.contains('viewer-open')) return false;
         if (target.closest(BLOCKED)) return false;
 
-        for (let el = target; el && el !== view; el = el.parentElement) {
+        for (let el = target; el && el !== view && el !== document.body; el = el.parentElement) {
             if (el.scrollWidth > el.clientWidth + 1) {
                 const overflowX = getComputedStyle(el).overflowX;
                 if (overflowX === 'auto' || overflowX === 'scroll') return false;
