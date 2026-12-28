@@ -66,6 +66,7 @@ class NotificationService {
         if (this.timer) return;
         if (this.isLogged()) this.refresh().catch(() => {});
         this.timer = setInterval(() => {
+            if (document.hidden) return; // application en arrière-plan : pas de requête inutile
             if (this.isLogged()) this.refresh().catch(() => {});
         }, POLL_MS);
     }

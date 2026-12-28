@@ -16,6 +16,15 @@ export default class NotificationsPage extends Page {
   }
 
   async onEnter() {
+    if (!Notifications.loaded) {
+      try { await Notifications.refresh(); } catch (e) { /* réseau coupé : on affiche ce qui est en mémoire */ }
+    } else {
+      Notifications.refresh().then(() => {
+        if (this.app.router.current !== this) return;
+        this.items = Notifications.all();
+        this.reRender();
+      }).catch(() => {});
+    }
     this.items = Notifications.all();
     this.showPrompt = await PushService.shouldAskPermission();
   }

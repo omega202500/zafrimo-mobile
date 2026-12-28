@@ -7,7 +7,7 @@ export default class ListingCard extends Component {
     const l = this.props.listing;
     const t = this.props.t || ((key) => key);
 
-    const photo = l.photos && l.photos.length > 0 ? l.photos[0] : l.photo || '';
+    const photo = l.thumb || (l.photos && l.photos.length > 0 ? l.photos[0] : l.photo || '');
     const kindLabel = t('kind.' + l.kind) || l.kind;
     const propertyTypeLabel = t('ptype.' + l.propertyType) || l.propertyType;
 

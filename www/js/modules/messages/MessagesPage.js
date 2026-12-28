@@ -23,7 +23,16 @@ export default class MessagesPage extends Page {
   }
 
   async onEnter() {
-    await ConversationService.refresh(); // les erreurs réseau affichent l'écran « réessayer » du routeur
+    if (!ConversationService.loadedOnce) {
+      await ConversationService.refresh(); // premier chargement seulement (écran « réessayer » en cas d'erreur réseau)
+    } else {
+      // Liste déjà connue : affichage immédiat, mise à jour en arrière-plan
+      ConversationService.refresh().then(() => {
+        if (this.app.router.current !== this) return;
+        this.conversations = ConversationService.list(Auth.user());
+        this.reRender();
+      }).catch(() => {});
+    }
     this.conversations = ConversationService.list(Auth.user());
   }
 

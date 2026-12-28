@@ -1,4 +1,5 @@
 import Storage from './StorageService.js';
+import { optimizeImage } from '../core/ImageUrl.js';
 import Api, { ApiError } from './ApiService.js';
 import I18n from './I18nService.js';
 import { ASSET_URL } from '../config.js';
@@ -22,7 +23,7 @@ class AuthService {
     const price = p.consultation_price_cents;
     // Cloudinary renvoie une URL complète ; les anciennes photos étaient dans /storage
     const photoUrl = p.photo_path
-      ? (/^https?:\/\//.test(p.photo_path) ? p.photo_path : `${ASSET_URL}/storage/${p.photo_path}`)
+      ? (/^https?:\/\//.test(p.photo_path) ? optimizeImage(p.photo_path, 240) : `${ASSET_URL}/storage/${p.photo_path}`)
       : undefined;
 
     const user = {
