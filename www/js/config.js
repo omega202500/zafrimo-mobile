@@ -6,18 +6,24 @@
 const PROD_API_URL = 'https://zafrimo-api.onrender.com/api'; // ← AJOUT DE "/api" ICI
 
 // 2) Mets true pour construire l'APK de production
-const USE_PROD = true;
+// const USE_PROD = true;
+const USE_PROD = false;
 
 // 3) Développement (backend lancé sur ton PC avec `php artisan serve`)
 const DEV_PORT = 8000;
 // Pour tester sur un VRAI téléphone : mets l'IP de ton PC (ex. '192.168.1.20'),
 // et lance le backend avec `php artisan serve --host=0.0.0.0`.
-const DEV_HOST_OVERRIDE = '';
+const DEV_HOST_OVERRIDE = '192.168.240.1';
+
+// function devApiUrl() {
+//   const platform = typeof window !== 'undefined' && window.cordova && window.cordova.platformId;
+//   // 10.0.2.2 = « le PC » vu depuis l'émulateur Android
+//   const host = DEV_HOST_OVERRIDE || (platform === 'android' ? '10.0.2.2' : '127.0.0.1');
+//   return `http://${host}:${DEV_PORT}/api`;
+// }
 
 function devApiUrl() {
-  const platform = typeof window !== 'undefined' && window.cordova && window.cordova.platformId;
-  // 10.0.2.2 = « le PC » vu depuis l'émulateur Android
-  const host = DEV_HOST_OVERRIDE || (platform === 'android' ? '10.0.2.2' : '127.0.0.1');
+  const host = '192.168.240.1';
   return `http://${host}:${DEV_PORT}/api`;
 }
 
