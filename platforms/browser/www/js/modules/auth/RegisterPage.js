@@ -76,9 +76,9 @@ export default class RegisterPage extends Page {
 
           ${new PasswordField({ id: 'password', placeholder: this.t('register.password') }).render()}
           <div class="password-strength">
-            <div class="bar weak"></div>
-            <div class="bar medium"></div>
-            <div class="bar strong"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
           </div>
           ${new PasswordField({ id: 'confirmPassword', placeholder: this.t('register.confirmPassword') }).render()}
 
@@ -165,11 +165,13 @@ export default class RegisterPage extends Page {
 
     // Indicateur de robustesse du mot de passe
     root.querySelector('#password').addEventListener('input', (e) => {
-      const len = e.target.value.length;
-      bars.forEach(bar => bar.classList.remove('weak', 'medium', 'strong'));
-      if (len >= 8) bars[0].classList.add('weak');
-      if (len >= 10) bars[1].classList.add('medium');
-      if (len >= 12) bars[2].classList.add('strong');
+      const value = e.target.value;
+      let level = value ? 1 : 0;                  // faible : refusé par le formulaire
+      if (Validator.password(value)) {
+        level = 2;                                // moyen : accepté (8 caractères, A, a, 1)
+        if (value.length >= 12 || /[^A-Za-z0-9]/.test(value)) level = 3; // fort
+      }
+      ['weak', 'medium', 'strong'].forEach((name, i) => bars[i].classList.toggle(name, i < level));
     });
 
     submit.onclick = async () => {

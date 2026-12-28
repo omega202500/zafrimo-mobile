@@ -2,6 +2,7 @@ import Page from '../../core/Page.js';
 import Notifications from '../../services/NotificationService.js';
 import PushService from '../../services/PushService.js';
 import { escapeHtml } from '../../core/Html.js';
+import I18n from '../../services/I18nService.js';
 
 // Centre de notifications (cahier 8.3)
 export default class NotificationsPage extends Page {
@@ -13,6 +14,7 @@ export default class NotificationsPage extends Page {
     super(app, params);
     this.items = [];
     this.showPrompt = false;
+    this.limit = 20; // nombre de notifications affichées
   }
 
   async onEnter() {
@@ -76,8 +78,11 @@ export default class NotificationsPage extends Page {
         </div>
 
         <div class="glass card" style="padding: 6px;">
-          ${this.items.map(n => this.renderItem(n)).join('')}
+          ${this.items.slice(0, this.limit).map(n => this.renderItem(n)).join('')}
         </div>
+        ${this.items.length > this.limit ? `
+        <button class="btn btn-glass" id="showMore" type="button">${{ fr: 'Voir plus', en: 'Show more', it: 'Mostra altro' }[I18n.getCurrentLang()] || 'Voir plus'}</button>
+        ` : ''}
         `}
       </section>
     `;
@@ -95,6 +100,14 @@ export default class NotificationsPage extends Page {
         }
       };
     });
+
+    const more = this.el.querySelector('#showMore');
+    if (more) {
+      more.onclick = () => {
+        this.limit += 20;
+        this.reRender();
+      };
+    }
 
     const markAll = this.el.querySelector('#markAllRead');
     if (markAll) {
