@@ -7,7 +7,7 @@ export default class ListingCard extends Component {
     const l = this.props.listing;
     const t = this.props.t || ((key) => key);
 
-    const photo = l.photos && l.photos.length > 0 ? l.photos[0] : l.photo || '';
+    const photo = l.thumb || (l.photos && l.photos.length > 0 ? l.photos[0] : l.photo || '');
     const kindLabel = t('kind.' + l.kind) || l.kind;
     const propertyTypeLabel = t('ptype.' + l.propertyType) || l.propertyType;
 
@@ -30,7 +30,7 @@ export default class ListingCard extends Component {
           ${l.parking > 0 ? `<span>${l.parking} ${t('listings.parking')}</span>` : ''}
         </div>
         <div class="row" style="font-size: 12px; color: var(--text-2); margin-bottom: 12px;">
-          <span>👤 ${escapeHtml(l.owner?.name || '')} ${new StarRating({ value: l.owner?.stars || 0 }).render()}</span>
+          <span><i class="fa-solid fa-user" aria-hidden="true"></i> ${escapeHtml(l.owner?.name || '')} ${new StarRating({ value: l.owner?.stars || 0 }).render()}</span>
         </div>
         <button class="chip on" data-contact="${l.id}" style="margin-bottom: 0;">${t('listings.contact')}</button>
       </div>

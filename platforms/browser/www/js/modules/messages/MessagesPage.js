@@ -23,7 +23,16 @@ export default class MessagesPage extends Page {
   }
 
   async onEnter() {
-    await ConversationService.refresh(); // les erreurs réseau affichent l'écran « réessayer » du routeur
+    if (!ConversationService.loadedOnce) {
+      await ConversationService.refresh(); // premier chargement seulement (écran « réessayer » en cas d'erreur réseau)
+    } else {
+      // Liste déjà connue : affichage immédiat, mise à jour en arrière-plan
+      ConversationService.refresh().then(() => {
+        if (this.app.router.current !== this) return;
+        this.conversations = ConversationService.list(Auth.user());
+        this.reRender();
+      }).catch(() => {});
+    }
     this.conversations = ConversationService.list(Auth.user());
   }
 
@@ -91,7 +100,7 @@ export default class MessagesPage extends Page {
     if (this.conversations.length === 0) {
       return `
         <div class="glass card" style="text-align: center; padding: 24px;">
-          <div style="font-size: 48px; margin-bottom: 12px;">💬</div>
+          <div style="font-size: 48px; margin-bottom: 12px;"><i class="fa-solid fa-comments" aria-hidden="true"></i></div>
           <h3>${this.t('messages.noConversations')}</h3>
           <p class="muted" style="margin-bottom: 16px;">${this.t('messages.noConversationsDesc')}</p>
           <button class="btn btn-lime" data-link="/listings">${this.t('messages.browseListings')}</button>

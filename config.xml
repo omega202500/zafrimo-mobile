@@ -20,8 +20,10 @@
     <resource-file src="res/icon/logo.png" target="app/src/main/res/drawable/splash_logo.png" />
     <!-- DÉVELOPPEMENT : autorise http:// (backend local 10.0.2.2). À RETIRER pour la production (Render est en https). -->
     <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
-    
+      <application android:usesCleartextTraffic="true" />
     </edit-config>
+    <!-- DÉVELOPPEMENT : page servie en http://localhost (sinon http:// et ws:// sont bloqués). À RETIRER en production. -->
+    <preference name="scheme" value="http" />
     <config-file target="AndroidManifest.xml" parent="/manifest">
       <uses-permission android:name="android.permission.RECORD_AUDIO" />
       <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

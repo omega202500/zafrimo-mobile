@@ -22,11 +22,24 @@ export default class ListingDetailPage extends Page {
 
   async onEnter() {
     const user = Auth.user();
-    try {
-      this.listing = await ListingService.fetch(this.params.id); // GET /listings/{id} (null si introuvable)
-    } catch (e) {
-      this.listing = ListingService.getById(this.params.id);     // réseau coupé : version déjà en mémoire
-      if (!this.listing) throw e;
+    const cached = ListingService.getById(this.params.id);
+    if (cached) {
+      // Annonce déjà connue : affichage immédiat, puis mise à jour depuis le serveur
+      this.listing = cached;
+      ListingService.fetch(this.params.id).then(fresh => {
+        if (!fresh || this.app.router.current !== this) return;
+        if (JSON.stringify(fresh) === JSON.stringify(this.listing)) return;
+        this.listing = fresh;
+        this.isMine = ListingService.isAuthor(fresh, Auth.user());
+        this.reRender();
+      }).catch(() => {});
+    } else {
+      try {
+        this.listing = await ListingService.fetch(this.params.id); // GET /listings/{id} (null si introuvable)
+      } catch (e) {
+        this.listing = ListingService.getById(this.params.id);
+        if (!this.listing) throw e;
+      }
     }
     this.isMine = ListingService.isAuthor(this.listing, user);
   }
@@ -37,10 +50,10 @@ export default class ListingDetailPage extends Page {
     const text = [l.address, l.city].filter(Boolean).join(', ');
     return `
         <div class="glass card">
-          <h3 style="margin-bottom: 12px;">📍 ${this.t('listings.location')}</h3>
+          <h3 style="margin-bottom: 12px;"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${this.t('listings.location')}</h3>
           ${hasCoords ? `<iframe class="map-frame" src="${LocationService.embedUrl(l.lat, l.lng)}" loading="lazy" referrerpolicy="no-referrer" title="${this.t('listings.location')}"></iframe>` : ''}
           ${text ? `<p class="muted" style="margin: 10px 0;">${escapeHtml(text)}</p>` : ''}
-          <button type="button" class="btn btn-glass" id="openMapBtn" style="margin-bottom: 0;">🗺 ${this.t('listings.openMaps')}</button>
+          <button type="button" class="btn btn-glass" id="openMapBtn" style="margin-bottom: 0;"><i class="fa-solid fa-map" aria-hidden="true"></i> ${this.t('listings.openMaps')}</button>
         </div>`;
   }
   render() {
@@ -126,7 +139,7 @@ export default class ListingDetailPage extends Page {
           <button class="btn btn-glass" data-go="/listings/${l.id}/edit">${this.t('listings.edit')}</button>
           <button class="btn btn-glass" id="toggleHiddenBtn">${l.hidden ? this.t('listings.show') : this.t('listings.hide')}</button>
           <div id="deleteZone">
-            <button class="btn btn-glass" id="deleteBtn" style="margin-bottom: 0;">🗑 ${this.t('listings.delete')}</button>
+            <button class="btn btn-glass" id="deleteBtn" style="margin-bottom: 0;"><i class="fa-solid fa-trash" aria-hidden="true"></i> ${this.t('listings.delete')}</button>
           </div>
         </div>
         ` : ''}
@@ -219,7 +232,7 @@ export default class ListingDetailPage extends Page {
           }
         };
         deleteZone.querySelector('#confirmNo').onclick = () => {
-          deleteZone.innerHTML = `<button class="btn btn-glass" id="deleteBtn" style="margin-bottom: 0;">🗑 ${this.t('listings.delete')}</button>`;
+          deleteZone.innerHTML = `<button class="btn btn-glass" id="deleteBtn" style="margin-bottom: 0;"><i class="fa-solid fa-trash" aria-hidden="true"></i> ${this.t('listings.delete')}</button>`;
           this.bindEvents();
         };
       };

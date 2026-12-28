@@ -9,7 +9,7 @@ export default class LockedState extends Component {
 
         return `
       <div class="glass card locked-state">
-        <div class="lock-icon">🔒</div>
+        <div class="lock-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></div>
         <h3>${title}</h3>
         <p class="muted" style="margin-top: 8px;">${text}</p>
         <div class="progress"><span style="width: ${percent}%;"></span></div>

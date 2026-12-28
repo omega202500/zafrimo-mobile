@@ -16,6 +16,15 @@ export default class NotificationsPage extends Page {
   }
 
   async onEnter() {
+    if (!Notifications.loaded) {
+      try { await Notifications.refresh(); } catch (e) { /* réseau coupé : on affiche ce qui est en mémoire */ }
+    } else {
+      Notifications.refresh().then(() => {
+        if (this.app.router.current !== this) return;
+        this.items = Notifications.all();
+        this.reRender();
+      }).catch(() => {});
+    }
     this.items = Notifications.all();
     this.showPrompt = await PushService.shouldAskPermission();
   }
@@ -56,7 +65,7 @@ export default class NotificationsPage extends Page {
 
         ${this.items.length === 0 ? `
         <div class="glass card" style="text-align: center; padding: 24px;">
-          <div style="font-size: 48px; margin-bottom: 12px;">🔔</div>
+          <div style="font-size: 48px; margin-bottom: 12px;"><i class="fa-solid fa-bell" aria-hidden="true"></i></div>
           <h3>${this.t('notif.empty')}</h3>
           <p class="muted">${this.t('notif.emptyDesc')}</p>
         </div>

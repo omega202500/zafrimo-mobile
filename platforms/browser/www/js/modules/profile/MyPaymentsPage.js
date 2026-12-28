@@ -24,7 +24,7 @@ export default class MyPaymentsPage extends Page {
       <section>
         ${this.header(this.t('profile.myPayments'), { back: true })}
         <div class="glass card" style="text-align: center; padding: 24px;">
-          <div style="font-size: 48px; margin-bottom: 12px;">💳</div>
+          <div style="font-size: 48px; margin-bottom: 12px;"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></div>
           <h3>${this.t('myPayments.noPayments')}</h3>
           <p class="muted">${this.t('myPayments.noPaymentsDesc')}</p>
         </div>

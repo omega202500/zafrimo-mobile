@@ -29,17 +29,17 @@ export default class SettingsPage extends Page {
         <div class="glass card">
           <h3 style="margin-bottom: 16px;">${this.t('settings.account')}</h3>
           <div class="menu-item menu-item-info">
-            <span>📧</span>
+            <span><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
             <span>${this.t('settings.email')}</span>
             <span class="muted menu-item-value">${escapeHtml(this.user.email)}</span>
           </div>
           <div class="menu-item" data-go="/change-password">
-            <span>🔑</span>
+            <span><i class="fa-solid fa-key" aria-hidden="true"></i></span>
             <span>${this.t('settings.changePassword')}</span>
             <span>›</span>
           </div>
           <div class="menu-item" data-go="/settings/blocked">
-            <span>🚫</span>
+            <span><i class="fa-solid fa-ban" aria-hidden="true"></i></span>
             <span>${this.t('settings.blocked')}</span>
             <span>›</span>
           </div>
@@ -48,12 +48,12 @@ export default class SettingsPage extends Page {
         <div class="glass card">
           <h3 style="margin-bottom: 16px;">${this.t('settings.preferences')}</h3>
           <div class="menu-item" data-go="/settings/notifications">
-            <span>🔔</span>
+            <span><i class="fa-solid fa-bell" aria-hidden="true"></i></span>
             <span>${this.t('settings.notifications')}</span>
             <span>›</span>
           </div>
           <div class="menu-item" data-go="/language">
-            <span>🌐</span>
+            <span><i class="fa-solid fa-globe" aria-hidden="true"></i></span>
             <span>${this.t('settings.language')}</span>
             <span class="muted">${I18n.getLangName(I18n.getCurrentLang())}</span>
             <span>›</span>
@@ -63,12 +63,12 @@ export default class SettingsPage extends Page {
                 <div class="glass card">
           <h3 style="margin-bottom: 16px;">${this.t('settings.help')}</h3>
           <div class="menu-item" data-go="/faq">
-            <span>❓</span>
+            <span><i class="fa-solid fa-circle-question" aria-hidden="true"></i></span>
             <span>${this.t('faq.title')}</span>
             <span>›</span>
           </div>
           <div class="menu-item" data-go="/support">
-            <span>🛟</span>
+            <span><i class="fa-solid fa-life-ring" aria-hidden="true"></i></span>
             <span>${this.t('support.title')}</span>
             <span>›</span>
           </div>
@@ -82,22 +82,22 @@ export default class SettingsPage extends Page {
         <div class="glass card">
           <h3 style="margin-bottom: 16px;">${this.t('settings.legal')}</h3>
           <div class="menu-item" data-go="/privacy">
-            <span>📄</span>
+            <span><i class="fa-solid fa-file-lines" aria-hidden="true"></i></span>
             <span>${this.t('privacy.title')}</span>
             <span>›</span>
           </div>
           <div class="menu-item" data-go="/terms">
-            <span>📋</span>
+            <span><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
             <span>${this.t('terms.title')}</span>
             <span>›</span>
           </div>
           <div class="menu-item" data-go="/sales-terms">
-            <span>🧾</span>
+            <span><i class="fa-solid fa-file-invoice" aria-hidden="true"></i></span>
             <span>${this.t('salesTerms.title')}</span>
             <span>›</span>
           </div>
           <div class="menu-item" data-go="/legal">
-            <span>⚖️</span>
+            <span><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span>
             <span>${this.t('legal.title')}</span>
             <span>›</span>
           </div>

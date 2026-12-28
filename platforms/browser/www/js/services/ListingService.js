@@ -1,5 +1,7 @@
 import Api, { ApiError } from './ApiService.js';
 import Moderation from './ModerationService.js';
+import Storage from './StorageService.js';
+import { optimizeImage } from '../core/ImageUrl.js';
 
 export const KINDS = ['sale', 'rent', 'seasonal'];
 // Codes de l'application. La correspondance avec les types de la base est faite par l'API (PropertyTypes.php)
@@ -36,7 +38,7 @@ export const DEFAULT_FILTERS = {
 class ListingService {
     constructor() {
         this.filters = { ...DEFAULT_FILTERS };
-        this.items = [];      // annonces publiques
+        this.items = Storage.get('cache:listings') || [];   // dernière liste connue : affichage immédiat au démarrage
         this.mine = [];       // mes annonces (tous statuts)
         this.current = null;  // dernière annonce ouverte en détail
         this.citiesLoaded = false;
@@ -45,7 +47,8 @@ class ListingService {
     // ───────── Conversion API -> modèle de l'application ─────────
     fromApi(a) {
         const o = a.owner || {};
-        const photos = (a.photos || []).map(p => p.url);
+        const photos = (a.photos || []).map(p => optimizeImage(p.url, 900)); // version allégée
+        const coverUrl = a.cover_photo_url || (a.photos && a.photos[0] && a.photos[0].url) || '';
         const rate = o.is_consultant && o.consultation_price_cents ? o.consultation_price_cents / 100 : undefined;
 
         return {
@@ -65,7 +68,8 @@ class ListingService {
             parking: a.parking || 0,
             area: a.surface_m2 || 0,
             photos,
-            photo: a.cover_photo_url || photos[0] || '',
+            photo: a.cover_photo_url ? optimizeImage(a.cover_photo_url, 900) : (photos[0] || ''),
+            thumb: coverUrl ? optimizeImage(coverUrl, 480) : '',   // miniature pour les cartes de la liste
             photoPaths: (a.photos || []).map(p => p.path), // chemins serveur, utiles pour modifier les photos
             status: a.status,
             hidden: a.status === 'hidden',
@@ -81,7 +85,7 @@ class ListingService {
                 city: o.city || '',
                 hours: '',
                 rate,
-                photo: o.photo_url || 'assets/img/owner-avatar.webp'
+                photo: o.photo_url ? optimizeImage(o.photo_url, 160) : 'assets/img/owner-avatar.webp'
             }
         };
     }
@@ -90,7 +94,7 @@ class ListingService {
     async fetchAll(path) {
         const out = [];
         for (let page = 1; page <= MAX_API_PAGES; page++) {
-            const res = await Api.get(`${path}?per_page=100&page=${page}`);
+            const res = await Api.get(`${path}?per_page=40&page=${page}`);
             out.push(...res.data.map(a => this.fromApi(a)));
             if (page >= res.last_page) break;
         }
@@ -100,6 +104,7 @@ class ListingService {
     async load() {
         const [items] = await Promise.all([this.fetchAll('/listings'), this.loadCities()]);
         this.items = items;
+        try { Storage.set('cache:listings', items.slice(0, 60)); } catch (e) { /* stockage plein : sans conséquence */ }
         return items;
     }
 

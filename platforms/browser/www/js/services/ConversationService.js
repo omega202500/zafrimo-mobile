@@ -1,4 +1,5 @@
 ﻿import Api from './ApiService.js';
+import { optimizeImage } from '../core/ImageUrl.js';
 import Storage from './StorageService.js';
 import Moderation from './ModerationService.js';
 import Notifications from './NotificationService.js';
@@ -27,6 +28,17 @@ class ConversationService {
         Storage.remove('conversations_custom');   // anciennes données de démonstration
         Storage.remove('conversations_seeded');
         window.addEventListener('zafrimo:logout', () => this.reset());
+
+        // Temps réel (WebSocket) : messages reçus et coches « lu » instantanés
+        this.realtime = false;
+        this.tick = 0;
+        window.addEventListener('zafrimo:ws-status', (e) => { this.realtime = !!e.detail.connected; });
+        window.addEventListener('zafrimo:ws-event', (e) => {
+            const { event, data } = e.detail || {};
+            if (event === 'message.sent' && data && data.message) this.handleIncoming(data.message);
+            if (event === 'messages.read' && data) this.handleRead(data.conversation_id, data.message_ids);
+        });
+
         // Pas d'alerte (bannière/son) pour un message de la conversation que l'utilisateur est en train de lire
         Notifications.addSuppressor(item => item.event === 'message.received' && this.isWatchingLink(item.link));
     }
@@ -77,7 +89,7 @@ class ConversationService {
             other: o ? {
                 id: o.id,
                 name: o.display_name,
-                photo: o.photo_url || undefined,
+                photo: o.photo_url ? optimizeImage(o.photo_url, 120) : undefined,
                 online: o.availability_status === 'available'
             } : null,
             listingId: c.listing_id || null,
@@ -129,6 +141,8 @@ class ConversationService {
         if (this.pollList) return;
         if (this.isLogged()) this.refresh().catch(() => {});
         this.pollList = setInterval(() => {
+            if (this.realtime && (++this.tick % 3) !== 0) return; // WebSocket actif : on vérifie 3 fois moins souvent
+            if (document.hidden) return;
             if (this.isLogged()) this.refresh().catch(() => {});
         }, POLL_LIST_MS);
     }
@@ -157,6 +171,11 @@ class ConversationService {
         let conv = this.getById(id);
         if (conv && conv.draft) return conv;
         if (!this.isLogged()) return null;
+        // Conversation déjà chargée : on l'affiche tout de suite, et on récupère les nouveaux messages en arrière-plan
+        if (conv && conv.loaded) {
+            this.fetchNew(conv).catch(() => {});
+            return conv;
+        }
 
         try {
             if (!conv) {
@@ -313,17 +332,21 @@ class ConversationService {
         });
     }
 
+    // Récupère les messages arrivés depuis le dernier connu (et les coches « lu »)
+    async fetchNew(conv) {
+        const lastId = conv.messages.reduce((max, m) => (typeof m.id === 'number' && m.id > max ? m.id : max), 0);
+        const res = await Api.get(`/conversations/${conv.id}/messages?after_id=${lastId}`);
+        (res.messages || []).forEach(m => this.addMessage(conv, this.mapMessage(m)));
+        const readIds = new Set(res.read_message_ids || []);
+        conv.messages.forEach(m => { if (m.sender === 'me' && readIds.has(m.id)) this.setStatus(conv.id, m.id, 'read'); });
+    }
+
     async pollWatched() {
+        if (document.hidden) return; // application en arrière-plan : on économise la batterie et les données
         for (const convId of [...this.listeners.keys()]) {
             const conv = this.getById(convId);
             if (!conv || conv.draft || !conv.loaded) continue;
-            const lastId = conv.messages.reduce((max, m) => (typeof m.id === 'number' && m.id > max ? m.id : max), 0);
-            try {
-                const res = await Api.get(`/conversations/${conv.id}/messages?after_id=${lastId}`);
-                (res.messages || []).forEach(m => this.addMessage(conv, this.mapMessage(m)));
-                const readIds = new Set(res.read_message_ids || []);
-                conv.messages.forEach(m => { if (m.sender === 'me' && readIds.has(m.id)) this.setStatus(conv.id, m.id, 'read'); });
-            } catch (e) { /* on réessaiera au prochain tour */ }
+            try { await this.fetchNew(conv); } catch (e) { /* on réessaiera au prochain tour */ }
         }
     }
 
@@ -377,7 +400,12 @@ class ConversationService {
     onMessage(convId, callback) {
         if (!this.listeners.has(convId)) this.listeners.set(convId, new Set());
         this.listeners.get(convId).add(callback);
-        if (!this.pollChat) this.pollChat = setInterval(() => this.pollWatched(), POLL_CHAT_MS);
+        if (!this.pollChat) {
+            this.pollChat = setInterval(() => {
+                if (this.realtime && (++this.tick % 8) !== 0) return; // WebSocket actif : simple filet de sécurité
+                this.pollWatched();
+            }, POLL_CHAT_MS);
+        }
 
         return () => {
             const key = this.getById(convId)?.id ?? convId;

@@ -17,7 +17,7 @@ export default class LanguagePage extends Page {
         ${I18n.getAvailableLangs().map(lang => `
           <button type="button" class="lang-row ${lang === current ? 'on' : ''}" data-lang="${lang}">
             <span>${I18n.getLangName(lang)}</span>
-            <span>${lang === current ? '✓' : ''}</span>
+            <span>${lang === current ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : ''}</span>
           </button>
         `).join('')}
       </section>

@@ -1,6 +1,10 @@
 import { escapeHtml } from '../core/Html.js';
 
-const ICONS = { success: '✓', error: '!', info: 'i' };
+const ICONS = {
+    success: '<i class="fa-solid fa-check" aria-hidden="true"></i>',
+    error: '<i class="fa-solid fa-exclamation" aria-hidden="true"></i>',
+    info: '<i class="fa-solid fa-info" aria-hidden="true"></i>'
+};
 let timer = null;
 
 // Petit message en bas de l'écran. Un seul à la fois : un nouveau remplace l'ancien.
