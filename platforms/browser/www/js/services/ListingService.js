@@ -102,7 +102,8 @@ class ListingService {
     }
 
     async load() {
-        const [items] = await Promise.all([this.fetchAll('/listings'), this.loadCities()]);
+        const items = await this.fetchAll('/listings');
+        this.loadCities().catch(() => {}); // la liste des villes ne bloque plus l'affichage
         this.items = items;
         try { Storage.set('cache:listings', items.slice(0, 60)); } catch (e) { /* stockage plein : sans conséquence */ }
         return items;

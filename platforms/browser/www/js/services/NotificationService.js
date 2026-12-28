@@ -64,7 +64,7 @@ class NotificationService {
     // Rafraîchissement régulier (appelé une fois au démarrage de l'application)
     start() {
         if (this.timer) return;
-        if (this.isLogged()) this.refresh().catch(() => {});
+        setTimeout(() => { if (this.isLogged()) this.refresh().catch(() => {}); }, 2000); // après l'affichage de l'écran
         this.timer = setInterval(() => {
             if (document.hidden) return; // application en arrière-plan : pas de requête inutile
             if (this.isLogged()) this.refresh().catch(() => {});

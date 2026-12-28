@@ -4,12 +4,42 @@ import ActionSheet from './ActionSheet.js';
 import Dialog from './Dialog.js';
 import ReportModal from './ReportModal.js';
 import { escapeHtml } from '../core/Html.js';
+import Prefs from '../services/ChatPrefs.js';
+import Storage from '../services/StorageService.js';
+import I18n from '../services/I18nService.js';
+import Toast from './Toast.js';
+import Notifications from '../services/NotificationService.js';
 
-const MORE_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-  <circle cx="5" cy="12" r="2"></circle>
-  <circle cx="12" cy="12" r="2"></circle>
-  <circle cx="19" cy="12" r="2"></circle>
-</svg>`;
+// Mode silencieux : ni bannière ni son pour cette discussion
+Notifications.addSuppressor(item => {
+    const m = String(item.link || '').match(/^\/(?:chat|consultation)\/(\d+)$/);
+    return item.event === 'message.received' && !!(m && Prefs.get(m[1]).muted);
+});
+
+const TXT = {
+    fr: { theme: 'Thème de la discussion', mute: 'Mode silencieux', unmute: 'Réactiver le son', clear: 'Effacer la discussion', clearText: 'Les messages seront masqués sur ce téléphone.', soon: 'Bientôt disponible', msg: 'Message', t1: 'Vert ZafriMo', t2: 'Nuit', t3: 'Forêt' },
+    en: { theme: 'Chat theme', mute: 'Mute', unmute: 'Unmute', clear: 'Clear chat', clearText: 'Messages will be hidden on this phone.', soon: 'Coming soon', msg: 'Message', t1: 'ZafriMo green', t2: 'Night', t3: 'Forest' },
+    it: { theme: 'Tema della chat', mute: 'Silenzia', unmute: 'Riattiva audio', clear: 'Svuota chat', clearText: 'I messaggi saranno nascosti su questo telefono.', soon: 'Presto disponibile', msg: 'Messaggio', t1: 'Verde ZafriMo', t2: 'Notte', t3: 'Foresta' }
+};
+const tx = key => (TXT[I18n.getCurrentLang()] || TXT.fr)[key];
+const THEMES = ['', 'theme-night', 'theme-forest'];
+
+const svg = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+    video: svg('<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>'),
+    call: svg('<path d="M5 3h4l2 5-2.500 1.500a12 12 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/>'),
+    smile: svg('<circle cx="12" cy="12" r="9"/><path d="M8 14s1.500 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>'),
+    clip: svg('<path d="M20 11l-8.500 8.500a5 5 0 01-7-7L13 4a3.500 3.500 0 015 5l-8.500 8.500a2 2 0 01-3-3L14 7"/>'),
+    camera: svg('<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.500"/>'),
+    mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'),
+    send: svg('<path d="M4 4l17 8-17 8 3-8zM7 12h14"/>')
+};
+const clock = ms => { const s = Math.round((ms || 0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const avatar = (photo, name) => photo
+    ? `<img class="chat-avatar" src="${escapeHtml(photo)}" alt="">`
+    : `<span class="chat-avatar">${escapeHtml((name || '?').charAt(0).toUpperCase())}</span>`;
+
+const MORE_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
 
 const TICK = '<path d="M1.5 8.5l3.5 3.5L12 4.5" />';
 const TICK2 = '<path d="M6.5 11.8l.9.9L14.5 5" />';
@@ -44,15 +74,18 @@ export default class ChatView {
         const o = conv.other || {};
         const online = !!o.online;
         return `
-            <div class="topbar">
-                <button class="round" type="button" data-back aria-label="${escapeHtml(t('common.back'))}">‹</button>
-                <div class="chat-title">
-                    <strong>${escapeHtml(o.name || '')}</strong>
-                    <div class="chat-status ${online ? 'on' : ''}">
-                        ${online ? '● ' + t('owner.online') : '○ ' + t('owner.offline')}
+            <div class="topbar chat-head">
+                <button class="chat-icon" type="button" data-back aria-label="${escapeHtml(t('common.back'))}">‹</button>
+                <div class="chat-who" data-profile>
+                    ${avatar(o.photo, o.name)}
+                    <div class="chat-title">
+                        <strong>${escapeHtml(o.name || '')}</strong>
+                        <div class="chat-status ${online ? 'on' : ''}">${online ? t('owner.online') : t('owner.offline')}</div>
                     </div>
                 </div>
-                <button class="round" type="button" data-menu aria-label="${escapeHtml(t('chat.menu'))}">${MORE_ICON}</button>
+                <button class="chat-icon" type="button" data-soon aria-label="Vidéo">${I.video}</button>
+                <button class="chat-icon" type="button" data-soon aria-label="Appel">${I.call}</button>
+                <button class="chat-icon" type="button" data-menu aria-label="${escapeHtml(t('chat.menu'))}">${MORE_ICON}</button>
             </div>
         `;
     }
@@ -93,23 +126,38 @@ export default class ChatView {
                         }
                     };
 
-                ActionSheet.open({
-                    cancelText: t('common.cancel'),
-                    items: [
+                const muted = !!Prefs.get(conv.id).muted;
+                ChatView.openMenu([
                         {
-                            label: t('chat.viewProfile'),
-                            onClick: () => goTo('/owner/' + encodeURIComponent(String(other.id || '')))
+                            label: tx('theme'),
+                            onClick: () => ActionSheet.open({
+                                cancelText: t('common.cancel'),
+                                items: THEMES.map((theme, i) => ({
+                                    label: tx('t' + (i + 1)),
+                                    onClick: () => { Prefs.set(conv.id, { theme }); onChanged(); }
+                                }))
+                            })
                         },
+                        { label: tx(muted ? 'unmute' : 'mute'), onClick: () => Prefs.set(conv.id, { muted: !muted }) },
                         blockItem,
                         {
-                            label: t('report.conversation'),
-                            danger: true,
-                            onClick: () => ReportModal.open({ type: 'conversation', targetId: conv.id })
-                        }
-                    ]
-                });
+                            label: tx('clear'),
+                            onClick: async () => {
+                                const ok = await Dialog.confirm({ title: tx('clear'), message: tx('clearText'), confirmText: tx('clear'), cancelText: t('common.cancel'), danger: true });
+                                if (!ok) return;
+                                Prefs.set(conv.id, { clearedId: Math.max(0, ...conv.messages.map(m => Number(m.id) || 0)) });
+                                onChanged();
+                            }
+                        },
+                        { label: t('report.conversation'), onClick: () => ReportModal.open({ type: 'conversation', targetId: conv.id }) }
+                ]);
             };
         }
+
+        const profile = root.querySelector('[data-profile]');
+        if (profile) profile.onclick = () => goTo('/owner/' + encodeURIComponent(String(other.id || '')));
+        root.querySelectorAll('[data-soon]').forEach(b => { b.onclick = () => Toast.show(tx('soon')); });
+        root.querySelector('.chat-page')?.classList.add(Prefs.get(conv.id).theme || 'theme-default');
 
         const unblockBtn = root.querySelector('#unblockBtn');
         if (unblockBtn) {
@@ -118,6 +166,21 @@ export default class ChatView {
                 onChanged();
             };
         }
+    }
+
+    static openMenu(items) {
+        const host = document.createElement('div');
+        host.className = 'chat-menu-backdrop';
+        host.innerHTML = `<div class="chat-menu" role="menu">${items.map((it, i) =>
+            `<button type="button" role="menuitem" data-i="${i}">${escapeHtml(it.label)}</button>`).join('')}</div>`;
+        const close = () => { host.remove(); window.removeEventListener('hashchange', close); };
+        host.onclick = e => {
+            const i = e.target.dataset?.i;
+            close();
+            if (i !== undefined) items[Number(i)].onClick();
+        };
+        window.addEventListener('hashchange', close);
+        document.body.appendChild(host);
     }
 
     render() {
@@ -131,9 +194,11 @@ export default class ChatView {
 
     renderMessages() {
         const { conv } = this;
-        const body = (!conv || !conv.messages || conv.messages.length === 0)
+        const cleared = Prefs.get(conv?.id).clearedId || 0;
+        const list = (conv?.messages || []).filter(m => !(Number(m.id) <= cleared));
+        const body = (list.length === 0)
             ? `<p class="muted chat-empty">${this.t('chat.noMessages')}</p>`
-            : conv.messages.map(m => this.renderMessage(m)).join('');
+            : list.map(m => this.renderMessage(m)).join('');
         return `<div class="chat-messages">${body}</div>`;
     }
 
@@ -157,11 +222,59 @@ export default class ChatView {
         return `
             <div class="chat-message ${isMe ? 'me' : 'other'}" data-msg-id="${escapeHtml(String(msg.id))}">
                 <div class="chat-bubble">
-                    ${msg.type === 'audio' ? `<audio class="chat-audio" controls preload="none" src="${escapeHtml(msg.audio || '')}" aria-label="${escapeHtml(this.t('chat.voiceMessage'))}"></audio>` : `<div class="chat-text">${escapeHtml(msg.text)}</div>`}
+                    ${msg.type === 'audio' ? this.renderVoice(msg, isMe) : `<div class="chat-text">${escapeHtml(msg.text)}</div>`}
                     <div class="chat-time">${time}${isMe ? ticks(this.statusOf(msg)) : ''}</div>
                 </div>
             </div>
         `;
+    }
+
+    renderVoice(msg, isMe) {
+        const me = Storage.get('user') || {};
+        const who = isMe ? me : (this.conv.other || {});
+        const bars = Array.from({ length: 28 }, (_, i) => `<i style="height:${5 + ((i * 7 + Number(msg.id || 0) * 3) % 17)}px"></i>`).join('');
+        return `
+            <div class="voice-msg" data-src="${escapeHtml(msg.audio || '')}" data-ms="${Number(msg.durationMs) || 0}">
+                <button type="button" class="voice-play" aria-label="${escapeHtml(this.t('chat.voiceMessage'))}">▶</button>
+                <div><div class="voice-bars">${bars}</div><span class="voice-len">${clock(msg.durationMs)}</span></div>
+                <span class="voice-who">${avatar(who.photo, who.name)}${I.mic}</span>
+            </div>`;
+    }
+
+    // Lecture : un seul message vocal à la fois
+    toggleVoice(el) {
+        const same = this.playing === el;
+        if (!same) {
+            this.stopPlayer();
+            this.playing = el;
+            this.player = new Audio(el.dataset.src);
+            this.player.ontimeupdate = () => {
+                const total = Number(el.dataset.ms) / 1000 || this.player.duration || 1;
+                const bars = el.querySelectorAll('.voice-bars i');
+                const done = Math.round(this.player.currentTime / total * bars.length);
+                bars.forEach((b, i) => b.classList.toggle('on', i < done));
+                el.querySelector('.voice-len').textContent = clock(this.player.currentTime * 1000);
+            };
+            this.player.onended = () => this.stopPlayer();
+        }
+        const button = el.querySelector('.voice-play');
+        if (this.player.paused) {
+            button.textContent = '❚❚';
+            this.player.play().catch(() => { this.stopPlayer(); Toast.show(this.t('chat.voiceError'), { type: 'error' }); });
+        } else {
+            this.player.pause();
+            button.textContent = '▶';
+        }
+    }
+
+    stopPlayer() {
+        this.player?.pause();
+        if (this.playing) {
+            this.playing.querySelector('.voice-play').textContent = '▶';
+            this.playing.querySelector('.voice-len').textContent = clock(Number(this.playing.dataset.ms));
+            this.playing.querySelectorAll('.voice-bars i').forEach(b => b.classList.remove('on'));
+        }
+        this.player = this.playing = null;
     }
 
     renderInput() {
@@ -181,18 +294,23 @@ export default class ChatView {
             `;
         }
         return `
-            <div class="chat-input glass">
+            <div class="chat-input chat-composer">
                 <div class="chat-input-row" id="chatInputRow">
-                    <input type="text" id="chatInput" class="field" placeholder="${this.t('chat.placeholder')}" maxlength="1000" autocomplete="off">
-                    <button id="voiceBtn" class="round chat-voice" type="button" aria-label="${escapeHtml(this.t('chat.voiceStart'))}">&#127908;</button>
-                    <button id="sendBtn" class="btn btn-lime" type="button">${this.t('chat.send')}</button>
+                    <div class="composer-pill">
+                        <button type="button" class="chat-icon" data-emoji aria-label="Emoji">${I.smile}</button>
+                        <input type="text" id="chatInput" placeholder="${tx('msg')}" maxlength="1000" autocomplete="off">
+                        <button type="button" class="chat-icon" data-soon aria-label="Fichier">${I.clip}</button>
+                        <button type="button" class="chat-icon" data-soon aria-label="Photo">${I.camera}</button>
+                    </div>
+                    <button id="voiceBtn" class="composer-action" type="button" aria-label="${escapeHtml(this.t('chat.voiceStart'))}">${I.mic}</button>
+                    <button id="sendBtn" class="composer-action" type="button" aria-label="${escapeHtml(this.t('chat.send'))}" hidden>${I.send}</button>
                 </div>
                 <div id="voicePreview" class="voice-preview" hidden>
                     <button id="voiceCancel" class="round voice-cancel" type="button" aria-label="${escapeHtml(this.t('chat.voiceCancel'))}">&#10005;</button>
                     <span class="voice-record-dot" aria-hidden="true"></span>
                     <span id="voiceTime" class="voice-time">00:00</span>
                     <div class="voice-wave" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => '<span style="--bar-index:' + i + '"></span>').join('')}</div>
-                    <button id="voicePause" class="round voice-pause" type="button" aria-label="${escapeHtml(this.t('chat.voicePause'))}">&#10074;&#10074;</button>
+                    <button id="voicePause" class="round voice-pause" type="button" hidden aria-label="${escapeHtml(this.t('chat.voicePause'))}">&#10074;&#10074;</button>
                     <button id="voiceSend" class="round voice-send" type="button" aria-label="${escapeHtml(this.t('chat.voiceSend'))}">&#10148;</button>
                 </div>
                 <p id="voiceStatus" class="muted chat-voice-status" aria-live="polite" hidden></p>
@@ -217,12 +335,21 @@ export default class ChatView {
         const status = root.querySelector('#voiceStatus');
         if (!input || !sendBtn) return;
 
+        // Micro quand le champ est vide, bouton Envoyer dès qu'on écrit
+        const swap = () => { const has = !!input.value.trim(); sendBtn.hidden = !has; voiceBtn.hidden = has; };
+        input.oninput = swap;
+        root.querySelector('[data-emoji]').onclick = () => input.focus();
+        root.querySelector('.chat-messages').onclick = e => {
+            const play = e.target.closest('.voice-play');
+            if (play) this.toggleVoice(play.closest('.voice-msg'));
+        };
+
         sendBtn.onclick = async () => {
             const text = input.value.trim();
             if (!text || sendBtn.disabled) return;
             sendBtn.disabled = true; // évite un double envoi pendant l'attente du serveur
             try {
-                if (await onSend(text)) { input.value = ''; input.focus(); }
+                if (await onSend(text)) { input.value = ''; swap(); input.focus(); }
             } finally {
                 sendBtn.disabled = false;
             }
@@ -413,6 +540,7 @@ export default class ChatView {
     }
 
     cancelRecording() {
+        this.stopPlayer();
         this.cancelVoice = true;
         if (this.mediaRecorder?.state === 'recording' || this.mediaRecorder?.state === 'paused') this.mediaRecorder.stop();
         this.stopVoiceMeter();

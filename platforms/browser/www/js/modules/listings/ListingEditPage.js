@@ -77,7 +77,7 @@ export default class ListingsPage extends Page {
       <div class="topbar">
         <div style="cursor: pointer;" id="cityBtn">
           <span class="muted">${this.t('listings.location')}</span><br>
-          <strong>${escapeHtml(currentCity)} ⌄</strong>
+          <strong>${escapeHtml(currentCity)}</strong>
         </div>
         ${Auth.isLogged() ? `<div class="topbar-actions">
           <button class="round" data-go="/notifications" aria-label="${this.t('notif.title')}"><i class="fa-solid fa-bell" aria-hidden="true"></i></button>
