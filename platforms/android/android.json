@@ -10,11 +10,11 @@
           "/manifest": [
             {
               "xml": "<uses-permission android:name=\"android.permission.RECORD_AUDIO\" />",
-              "count": 22
+              "count": 23
             },
             {
               "xml": "<uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />",
-              "count": 22
+              "count": 23
             }
           ],
           "application": [
@@ -165,7 +165,8 @@
                 "android:hardwareAccelerated": "true",
                 "android:icon": "@mipmap/ic_launcher",
                 "android:label": "@string/app_name",
-                "android:supportsRtl": "true"
+                "android:supportsRtl": "true",
+                "android:usesCleartextTraffic": "true"
               }
             }
           ]

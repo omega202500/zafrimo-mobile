@@ -139,7 +139,8 @@ class ConversationService {
     // Démarre le rafraîchissement régulier (appelé une fois par l'application)
     start() {
         if (this.pollList) return;
-        if (this.isLogged()) this.refresh().catch(() => {});
+        // Démarrage différé : l'écran d'abord, les requêtes d'arrière-plan ensuite
+        setTimeout(() => { if (this.isLogged()) this.refresh().catch(() => {}); }, 3500);
         this.pollList = setInterval(() => {
             if (this.realtime && (++this.tick % 3) !== 0) return; // WebSocket actif : on vérifie 3 fois moins souvent
             if (document.hidden) return;

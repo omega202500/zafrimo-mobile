@@ -2,7 +2,22 @@ import Storage from './StorageService.js';
 import { API_URL } from '../config.js'; // l'adresse de l'API se change dans js/config.js
 
 export { API_URL };
-const TIMEOUT_MS = 15000;
+const TIMEOUT_MS = 15000;        // écritures (envoi, modification)
+const READ_TIMEOUT_MS = 25000;   // lectures : un serveur qui se réveille peut mettre plus de 15 s
+const MAX_PARALLEL = 3;          // requêtes simultanées au maximum : au-delà, elles font la queue
+
+// File d'attente : l'application ne bombarde plus un petit serveur de dizaines de requêtes d'un coup
+let running = 0;
+const waiting = [];
+function acquire() {
+  return new Promise(resolve => {
+    if (running < MAX_PARALLEL) { running++; resolve(); } else { waiting.push(resolve); }
+  });
+}
+function release() {
+  const next = waiting.shift();
+  if (next) next(); else running--;
+}
 
 // Erreur d'API. status = 0 quand il n'y a pas de réponse (réseau coupé, délai dépassé).
 export class ApiError extends Error {
@@ -16,7 +31,30 @@ export class ApiError extends Error {
 
 class ApiService {
   // options.timeout : délai en ms (envoi de photos = plus long que le délai par défaut)
-  async request(method, path, body, { timeout = TIMEOUT_MS } = {}) {
+  async request(method, path, body, options = {}) {
+    // Une lecture (GET) qui échoue faute de réponse est retentée une fois (réveil du serveur, réseau instable)
+    const isRead = method === 'GET';
+    const timeout = options.timeout || (isRead ? READ_TIMEOUT_MS : TIMEOUT_MS);
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.send(method, path, body, timeout);
+      } catch (err) {
+        const noAnswer = err instanceof ApiError && err.status === 0;
+        if (!(isRead && noAnswer && attempt < 2)) throw err;
+      }
+    }
+  }
+
+  async send(method, path, body, timeout) {
+    await acquire(); // le délai ne commence qu'une fois la requête réellement partie
+    try {
+      return await this.sendNow(method, path, body, timeout);
+    } finally {
+      release();
+    }
+  }
+
+  async sendNow(method, path, body, timeout) {
     const token = Storage.get('token');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);

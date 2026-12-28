@@ -17,7 +17,7 @@ const REASON_TO_API = { spam: 'spam', scam: 'fraud', fake: 'fake', inappropriate
 class ModerationService {
     constructor() {
         window.addEventListener('zafrimo:login', () => this.load().catch(() => {}));
-        if (Storage.get('token')) this.load().catch(() => {});
+        if (Storage.get('token')) setTimeout(() => this.load().catch(() => {}), 5000);
     }
 
     hasToken() { return !!Storage.get('token'); }
