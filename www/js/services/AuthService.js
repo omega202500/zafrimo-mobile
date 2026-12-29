@@ -242,6 +242,8 @@ class AuthService {
   logout() {
     // On prévient le serveur (le jeton est lu avant d'être effacé) sans attendre sa réponse
     if (Storage.get('token')) Api.post('/logout').catch(() => {});
+    // Ce téléphone ne doit plus recevoir les messages du compte déconnecté
+    window.FirebasePlugin?.unregister(() => {}, () => {});
     ACCOUNT_KEYS.forEach(key => Storage.remove(key));
   }
 

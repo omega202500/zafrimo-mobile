@@ -1,6 +1,7 @@
 import Notifications from './NotificationService.js';
 import Storage from './StorageService.js';
 import Auth from './AuthService.js';
+import Api from './ApiService.js';
 
 const TOKEN_KEY = 'fcm_token';
 const PROMPT_KEY = 'push_prompt';
@@ -27,10 +28,10 @@ class PushService {
         fb.onMessageReceived((message) => this.handleMessage(message), (err) => console.warn('push:', err));
         fb.onTokenRefresh((token) => this.saveToken(token), (err) => console.warn('push token:', err));
 
-        // Si l'autorisation est déjà donnée, on récupère le jeton sans rien demander
-        this.hasPermission().then(granted => {
-            if (granted && Auth.isLogged()) this.fetchToken();
-        });
+        // Enregistre l'appareil (demande l'autorisation sur Android 13+) au démarrage et après connexion
+        const sync = () => { if (Auth.isLogged()) this.register(); };
+        window.addEventListener('zafrimo:login', () => setTimeout(sync, 500));
+        sync();
     }
 
     hasPermission() {
@@ -74,32 +75,17 @@ class PushService {
     saveToken(token) {
         if (!token) return;
         Storage.set(TOKEN_KEY, token);
-        // TODO API : POST /me/devices { token, platform: cordova.platformId }
+        if (!Auth.isLogged()) return;
+        Api.post('/profile/device-token', { token, platform: window.cordova.platformId })
+            .catch(err => console.warn('push token non enregistré:', err));
     }
 
-    // Message reçu : l'app est ouverte (message.tap absent) ou l'utilisateur a tapé la notification
+    // Seul l'appui sur une notification est traité ici : quand l'app est ouverte,
+    // le temps réel affiche déjà la bannière et joue le son.
     handleMessage(message) {
-        if (!message || !Auth.isLogged()) return;
-
-        let params = message.params;
-        if (typeof params === 'string') {
-            try { params = JSON.parse(params); } catch (e) { params = {}; }
-        }
-
-        const tapped = !!message.tap;
-        Notifications.add({
-            event: message.event,
-            params: params || {},
-            link: message.link,
-            uid: message.uid || null,
-            silent: tapped // si l'utilisateur a tapé la notification, pas de bannière en plus
-        });
-
-        if (tapped) {
-            Notifications.markReadByUid(message.uid);
-            const link = Notifications.safeLink(message.link);
-            if (link && this.app) this.app.router.go(link);
-        }
+        if (!message || !message.tap || !Auth.isLogged()) return;
+        const link = Notifications.safeLink(message.link);
+        if (link && this.app) this.app.router.go(link);
     }
 
     // Badge sur l'icône de l'application
