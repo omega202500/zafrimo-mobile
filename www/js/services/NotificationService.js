@@ -64,7 +64,7 @@ class NotificationService {
     // Rafraîchissement régulier (appelé une fois au démarrage de l'application)
     start() {
         if (this.timer) return;
-        setTimeout(() => { if (this.isLogged()) this.refresh().catch(() => {}); }, 2000); // après l'affichage de l'écran
+        if (this.isLogged()) this.refresh().catch(() => {});
         this.timer = setInterval(() => {
             if (document.hidden) return; // application en arrière-plan : pas de requête inutile
             if (this.isLogged()) this.refresh().catch(() => {});
@@ -85,6 +85,7 @@ class NotificationService {
         return {
             id: n.id,
             uid: 'srv:' + n.id,
+            photo: n.params?.photo || '', // adresse complète (non tronquée)
             event: n.event,
             params: this.cleanParams(Array.isArray(n.params) ? {} : n.params),
             link: this.safeLink(n.link),

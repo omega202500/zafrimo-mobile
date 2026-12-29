@@ -198,3 +198,12 @@ body.is-chat #view {
 .chat-menu-backdrop { position: fixed; inset: 0; z-index: 1000; }
 .chat-menu { position: absolute; right: 8px; top: calc(var(--safe-top) + 58px); min-width: 250px; padding: 8px 0; border-radius: 14px; background: #1f2a17; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
 .chat-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: #fff; font: inherit; padding: 14px 20px; }
+
+/* ----- Réponse à un message ----- */
+.chat-message { touch-action: pan-y; }
+.quote, .reply-bar div { min-width: 0; border-left: 4px solid #6f8450; border-radius: 8px; background: rgba(0,0,0,.14); padding: 5px 9px; }
+.quote { margin-bottom: 5px; }
+.quote strong, .quote span, .reply-bar strong, .reply-bar span { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+.reply-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.reply-bar[hidden] { display: none; }
+.reply-bar div { flex: 1; }

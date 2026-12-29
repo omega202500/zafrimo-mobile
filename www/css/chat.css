@@ -122,7 +122,6 @@ body.is-chat #view {
     display: block;
     background: var(--glass);
 }
-.conv-avatar.online { border-color: var(--lime); }
 .conv-dot {
     position: absolute;
     bottom: 0;

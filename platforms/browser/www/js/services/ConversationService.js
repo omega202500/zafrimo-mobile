@@ -77,6 +77,11 @@ class ConversationService {
             text: isAudio ? '' : (m.body || ''),
             ...(isAudio && { type: 'audio', audio: m.audio_url, durationMs: m.audio_duration_ms || 0 }),
             sentAt: toMs(m.created_at),
+            ...(m.reply_to && { reply: {
+                id: m.reply_to.id,
+                mine: Number(m.reply_to.sender_id) === this.meId(),
+                text: m.reply_to.kind === 'audio' ? '🎤' : m.reply_to.body
+            } }),
             ...(mine && { status: (m.read_at || readIds.has(m.id)) ? 'read' : 'sent' })
         };
     }
@@ -292,10 +297,12 @@ class ConversationService {
                 const form = new FormData();
                 form.append('audio', this.dataUrlToBlob(audioData), 'message.m4a');
                 form.append('audio_duration_ms', String(Math.round(audio.durationMs || 0)));
+                if (conv.replyTo) form.append('reply_to_id', String(conv.replyTo));
                 res = await Api.post(`/conversations/${conv.id}/messages`, form);
             } else {
-                res = await Api.post(`/conversations/${conv.id}/messages`, { body: trimmed });
+                res = await Api.post(`/conversations/${conv.id}/messages`, { body: trimmed, reply_to_id: conv.replyTo || null });
             }
+            conv.replyTo = null;
             this.addMessage(conv, this.mapMessage(res.message));
             return true;
         } catch (e) {

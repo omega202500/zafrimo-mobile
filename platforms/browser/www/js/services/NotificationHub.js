@@ -24,6 +24,7 @@ class NotificationHub {
         // Réveille le serveur dès le lancement (hébergement gratuit : il s'endort après 15 minutes sans visite)
         fetch(API_URL + '/ping', { cache: 'no-store' }).catch(() => {});
         SocketService.start(); // connexion temps réel (si activée dans config.js)
+        PushService.init(app); // notifications push (application fermée)
         Notifications.start(); // charge les notifications du serveur et les rafraîchit régulièrement
         window.addEventListener(UNREAD_EVENT, () => this.refreshBadges());
         window.addEventListener(NEW_EVENT, (e) => this.showBanner(e.detail && e.detail.item));

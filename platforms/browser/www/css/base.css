@@ -75,3 +75,5 @@ select {
     padding: 15px 18px;
     line-height: 1.5;
 }
+/* Balayage horizontal entre les rubriques : le navigateur ne garde que le défilement vertical */
+#view { touch-action: pan-y; }

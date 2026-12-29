@@ -61,7 +61,9 @@ class NotificationHub {
         el.className = 'notif-banner glass';
         el.setAttribute('role', 'status');
         el.innerHTML = `
-            <span class="notif-banner-icon"><i class="${info.icon}" aria-hidden="true"></i></span>
+            ${item.photo
+                ? `<img class="notif-banner-photo" src="${escapeHtml(item.photo)}" alt="">`
+                : `<span class="notif-banner-icon"><i class="${info.icon}" aria-hidden="true"></i></span>`}
             <div class="notif-banner-body">
                 <strong>${escapeHtml(info.title)}</strong>
                 <p>${escapeHtml(info.text)}</p>

@@ -92,3 +92,4 @@
     from { transform: translateY(-20px); opacity: 0; }
     to { transform: none; opacity: 1; }
 }
+.notif-banner-photo { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
